@@ -107,7 +107,7 @@ describe("paged lists and the dashboard", () => {
     expect(await names("/projects?limit=1&offset=1")).toEqual(["Mobile app"])
   })
 
-  it.each(["limit=0", "limit=101", "limit=two", "offset=-1", "status=nope", "assignee_id=me"])(
+  it.each(["limit=0", "limit=101", "limit=two", "offset=-1", "offset=1e21", "status=nope", "assignee_id=me"])(
     "refuses %s",
     async (query) => {
       await get(`/tasks?${query}`).expect(400)

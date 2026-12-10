@@ -3,6 +3,8 @@ import { Type } from "class-transformer"
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator"
 
 export const MAX_PAGE_SIZE = 100
+/** Far past any real list. Without a bound a huge number reaches the database and fails as a 500. */
+export const MAX_OFFSET = 1_000_000
 
 /**
  * Paging and search for a list. All of it is opt in: without `limit` a list
@@ -22,6 +24,7 @@ export class PageQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(0)
+  @Max(MAX_OFFSET)
   offset?: number
 
   @ApiProperty({ required: false, description: "Part of the name or title" })

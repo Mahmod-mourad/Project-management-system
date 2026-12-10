@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +35,7 @@ import java.time.format.FormatStyle
 internal fun ProjectDetailScreen(
     onBack: () -> Unit,
     onOpenTask: (String) -> Unit,
+    onEdit: () -> Unit,
     viewModel: ProjectDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -41,7 +43,7 @@ internal fun ProjectDetailScreen(
         viewModel.refresh()
         onPauseOrDispose {}
     }
-    ProjectDetailContent(state, viewModel::refresh, onBack, onOpenTask)
+    ProjectDetailContent(state, viewModel::refresh, onBack, onOpenTask, onEdit.takeIf { viewModel.canManage })
 }
 
 @Composable
@@ -50,13 +52,17 @@ internal fun ProjectDetailContent(
     onRefresh: () -> Unit,
     onBack: () -> Unit,
     onOpenTask: (String) -> Unit = {},
+    onEdit: (() -> Unit)? = null,
 ) = ScreenList(
     title = state.data?.name ?: stringResource(R.string.projects_detail_title),
     refreshing = state.refreshing && state.data != null,
     onRefresh = onRefresh,
     onBack = onBack,
 ) {
-    cached(state, onRefresh) { project -> detail(project, onOpenTask) }
+    cached(state, onRefresh) { project ->
+        onEdit?.let { item { OutlinedButton(onClick = it) { Text(stringResource(R.string.projects_edit_title)) } } }
+        detail(project, onOpenTask)
+    }
 }
 
 private fun LazyListScope.detail(

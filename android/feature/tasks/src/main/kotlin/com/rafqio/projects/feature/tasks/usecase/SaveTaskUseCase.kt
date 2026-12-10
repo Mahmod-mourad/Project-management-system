@@ -16,12 +16,13 @@ internal class SaveTaskUseCase
             taskId: String,
             draft: TaskDraft,
             startedFrom: TaskDraft?,
-        ): Result<Unit, AppError> {
-            val tidy = draft.copy(title = draft.title.trim(), description = draft.description.trim())
-            return if (startedFrom == null) {
-                editor.create(taskId, tidy)
+        ): Result<Unit, AppError> =
+            if (startedFrom == null) {
+                editor.create(taskId, draft.tidied())
             } else {
-                editor.update(taskId, startedFrom, tidy)
+                // Both sides, so spaces already on the server are not taken for an edit.
+                editor.update(taskId, startedFrom.tidied(), draft.tidied())
             }
-        }
+
+        private fun TaskDraft.tidied() = copy(title = title.trim(), description = description.trim())
     }

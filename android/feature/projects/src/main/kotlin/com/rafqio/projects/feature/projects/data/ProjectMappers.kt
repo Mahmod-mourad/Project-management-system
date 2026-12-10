@@ -37,7 +37,7 @@ private fun statusOf(wire: String?) =
         else -> ProjectStatus.Unknown
     }
 
-private fun dateOf(wire: String?): LocalDate? =
+internal fun dateOf(wire: String?): LocalDate? =
     wire?.let {
         try {
             LocalDate.parse(it)

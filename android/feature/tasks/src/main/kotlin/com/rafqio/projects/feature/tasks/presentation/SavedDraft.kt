@@ -6,11 +6,22 @@ import com.rafqio.projects.feature.tasks.domain.TaskPriority
 import com.rafqio.projects.feature.tasks.domain.TaskStatus
 import java.time.LocalDate
 
+/**
+ * What Android keeps for a screen is about 1 MB in all, and going over it
+ * crashes the app. A longer description is not kept; after the app is killed
+ * such a form is loaded again.
+ */
+private const val MAX_KEPT_TEXT = 20_000
+
 /** A draft as plain strings, so it outlives the app being killed along with the new task's id. */
 internal fun SavedStateHandle.keepDraft(
     name: String,
     draft: TaskDraft,
 ) {
+    if (draft.description.length > MAX_KEPT_TEXT) {
+        remove<ArrayList<String?>>(name)
+        return
+    }
     set(
         name,
         arrayListOf(

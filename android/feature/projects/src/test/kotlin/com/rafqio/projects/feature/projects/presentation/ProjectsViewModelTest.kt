@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.rafqio.projects.core.common.AppError
 import com.rafqio.projects.feature.projects.FakeProjectRepository
 import com.rafqio.projects.feature.projects.signedIn
+import com.rafqio.projects.feature.projects.usecase.CanManageProjectsUseCase
 import com.rafqio.projects.feature.projects.usecase.LoadMoreProjectsUseCase
 import com.rafqio.projects.feature.projects.usecase.ObserveProjectUseCase
 import com.rafqio.projects.feature.projects.usecase.ObserveProjectsUseCase
@@ -34,6 +35,7 @@ class ProjectsViewModelTest {
             RefreshProjectsUseCase(projects, sessions),
             LoadMoreProjectsUseCase(projects, sessions),
             SearchProjectsUseCase(projects),
+            CanManageProjectsUseCase(sessions),
         )
     }
 
@@ -124,6 +126,7 @@ class ProjectsViewModelTest {
                 SavedStateHandle(mapOf(PROJECT_ID_ARGUMENT to "p1")),
                 ObserveProjectUseCase(projects, sessions),
                 RefreshProjectUseCase(projects, sessions),
+                CanManageProjectsUseCase(sessions),
             )
             advanceUntilIdle()
 

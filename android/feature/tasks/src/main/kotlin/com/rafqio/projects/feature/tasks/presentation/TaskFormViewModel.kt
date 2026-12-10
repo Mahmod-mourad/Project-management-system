@@ -75,9 +75,12 @@ internal class TaskFormViewModel
             }
         }
 
+        private var startedFrom: TaskDraft? = null
+
         /** What was typed before the app was killed wins over what the server has now. */
         private fun restored(loaded: TaskDraft): TaskDraft {
-            if (arguments.keptDraft(STARTED_FROM) == null) arguments.keepDraft(STARTED_FROM, loaded)
+            startedFrom = arguments.keptDraft(STARTED_FROM)
+                ?: loaded.also { arguments.keepDraft(STARTED_FROM, it) }
             return arguments.keptDraft(TYPED) ?: loaded
         }
 
@@ -98,11 +101,7 @@ internal class TaskFormViewModel
             viewModelScope.launch {
                 val result =
                     withWakeHint(onWaking = { mutableState.update { it.copy(status = FormStatus.Waking) } }) {
-                        saveTask(
-                            taskId,
-                            draft,
-                            startedFrom = arguments.keptDraft(STARTED_FROM).takeUnless { form.isNew },
-                        )
+                        saveTask(taskId, draft, startedFrom.takeUnless { form.isNew })
                     }
                 when (result) {
                     // Stays busy: the screen is on its way out.

@@ -2,7 +2,10 @@ package com.rafqio.projects.feature.auth.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rafqio.projects.core.common.FormStatus
 import com.rafqio.projects.core.common.Result
+import com.rafqio.projects.core.common.cleared
+import com.rafqio.projects.core.common.withWakeHint
 import com.rafqio.projects.feature.auth.domain.CredentialRules
 import com.rafqio.projects.feature.auth.usecase.SignInUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel

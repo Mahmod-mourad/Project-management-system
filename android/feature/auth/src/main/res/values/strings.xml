@@ -5,8 +5,6 @@
     <string name="auth_password_label">Password</string>
     <string name="auth_log_in_button">Log in</string>
     <string name="auth_no_account">Use the account your administrator set up for you.</string>
-    <string name="auth_submitting">One moment…</string>
-    <string name="auth_waking">Waking the server. The first sign-in can take up to a minute.</string>
 
     <string name="auth_error_wrong_details">That email and password don\'t match an account.</string>
     <string name="auth_error_check_details">The server didn\'t accept these details. Check them and try again.</string>

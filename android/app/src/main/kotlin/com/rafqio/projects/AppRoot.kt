@@ -12,15 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.rafqio.projects.core.common.SessionState
 import com.rafqio.projects.feature.auth.LogInRoute
 import com.rafqio.projects.feature.auth.logInScreen
-import com.rafqio.projects.feature.health.HealthRoute
-import com.rafqio.projects.feature.health.healthScreen
+import com.rafqio.projects.feature.profile.ProfileRoute
+import com.rafqio.projects.feature.profile.profileScreens
 import kotlinx.coroutines.flow.first
 
 /**
@@ -43,10 +42,10 @@ internal fun AppRoot(viewModel: SessionViewModel = hiltViewModel()) {
 private fun AppNavHost(signedIn: Boolean) {
     val navController = rememberNavController()
     // Only the first start counts; after that the session effect below moves the user.
-    val start: Any = remember { if (signedIn) HealthRoute else LogInRoute }
+    val start: Any = remember { if (signedIn) ProfileRoute else LogInRoute }
     NavHost(navController = navController, startDestination = start) {
         logInScreen()
-        healthScreen()
+        profileScreens(navController)
     }
     LaunchedEffect(signedIn) { navController.followSession(signedIn) }
 }
@@ -54,9 +53,11 @@ private fun AppNavHost(signedIn: Boolean) {
 private suspend fun NavHostController.followSession(signedIn: Boolean) {
     // Waits for the NavHost's first screen, so the check never runs on an empty stack.
     val here = currentBackStackEntryFlow.first().destination
-    val target: Any = if (signedIn) HealthRoute else LogInRoute
-    val alreadyThere = here.hierarchy.any { it.hasRoute(target::class) }
-    if (!alreadyThere) {
+    // Only crossing between signed out and signed in moves anyone: after a
+    // rotation a signed-in user stays on whichever screen they were on.
+    val onLogIn = here.hasRoute(LogInRoute::class)
+    if (signedIn == onLogIn) {
+        val target: Any = if (signedIn) ProfileRoute else LogInRoute
         navigate(target) {
             popUpTo(graph.id) { inclusive = true }
             launchSingleTop = true

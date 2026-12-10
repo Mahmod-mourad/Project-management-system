@@ -134,4 +134,42 @@ class DataStoreSessionRepositoryTest {
 
             assertEquals(SessionState.SignedIn(next), sessions.state.value)
         }
+
+    @Test
+    fun `renewing swaps the token, now and on the next start`() =
+        runTest {
+            val sessions = repository()
+            sessions.signIn(session)
+
+            sessions.renew("jwt-1", "jwt-2")
+
+            val renewed = SessionState.SignedIn(session.copy(token = "jwt-2"))
+            assertEquals(renewed, sessions.state.value)
+            assertEquals(renewed, repository().settled())
+        }
+
+    @Test
+    fun `a refresh that arrives after sign out doesn't bring the session back`() =
+        runTest {
+            val sessions = repository()
+            sessions.signIn(session)
+            sessions.signOut()
+
+            sessions.renew("jwt-1", "jwt-2")
+
+            assertEquals(SessionState.SignedOut, sessions.state.value)
+            assertEquals(SessionState.SignedOut, repository().settled())
+        }
+
+    @Test
+    fun `a refresh of an older token leaves a newer sign in alone`() =
+        runTest {
+            val sessions = repository()
+            val next = session.copy(token = "jwt-9")
+            sessions.signIn(next)
+
+            sessions.renew("jwt-1", "jwt-2")
+
+            assertEquals(SessionState.SignedIn(next), sessions.state.value)
+        }
 }

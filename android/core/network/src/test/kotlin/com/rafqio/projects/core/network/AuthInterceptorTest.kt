@@ -220,6 +220,11 @@ class AuthInterceptorTest {
 
         override suspend fun signOut() = Unit
 
+        override suspend fun renew(
+            oldToken: String,
+            newToken: String,
+        ) = Unit
+
         override fun expire(token: String) {
             expired += token
         }

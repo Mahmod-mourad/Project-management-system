@@ -13,10 +13,10 @@ import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.rafqio.projects.core.common.FormStatus
 import com.rafqio.projects.core.designsystem.ProjectsTheme
 import com.rafqio.projects.feature.auth.R
 import com.rafqio.projects.feature.auth.domain.FieldProblem
-import com.rafqio.projects.feature.auth.presentation.FormStatus
 import com.rafqio.projects.feature.auth.presentation.LogInUiState
 import org.junit.Rule
 import org.junit.Test
@@ -24,11 +24,12 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rafqio.projects.core.designsystem.R as DesignR
 
 /**
  * The sign-in form in each state that changes what's on screen,
  * light and dark, plus 200% text, as references in src/test/screenshots.
- * Same rules as the health screenshots: the clock is paused and moved a fixed
+ * The clock is paused and moved a fixed
  * step (the busy spinner never stops), and each shot asserts a message is on
  * screen first, so a blank render can't pass.
  */
@@ -99,7 +100,10 @@ internal class AuthScreenshotTest(
                 Shot("login_problems_dark", R.string.auth_problem_email_required, dark = true) { LogIn(logInProblems) },
                 Shot("login_failed_light", R.string.auth_error_wrong_details) { LogIn(logInFailed) },
                 Shot("login_inactive_light", R.string.auth_error_organisation_inactive) { LogIn(inactive) },
-                Shot("login_waking_light", R.string.auth_waking) { LogIn(LogInUiState(status = FormStatus.Waking)) },
+                Shot(
+                    "login_waking_light",
+                    DesignR.string.design_waking,
+                ) { LogIn(LogInUiState(status = FormStatus.Waking)) },
                 Shot("login_problems_font200", R.string.auth_problem_email_required, fontScale = 2f) {
                     LogIn(logInProblems)
                 },

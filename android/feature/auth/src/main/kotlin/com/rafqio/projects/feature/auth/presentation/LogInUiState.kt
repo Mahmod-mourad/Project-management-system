@@ -1,5 +1,6 @@
 package com.rafqio.projects.feature.auth.presentation
 
+import com.rafqio.projects.core.common.FormStatus
 import com.rafqio.projects.feature.auth.domain.FieldProblem
 
 /**

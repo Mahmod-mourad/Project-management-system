@@ -10,6 +10,7 @@ import com.rafqio.projects.core.common.Session
 import com.rafqio.projects.core.common.SessionRepository
 import com.rafqio.projects.core.common.SessionState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.ProviderException
@@ -53,6 +55,18 @@ internal class DataStoreSessionRepository(
         }
 
     override suspend fun signOut() = lock.withLock { clear() }
+
+    override suspend fun renew(
+        oldToken: String,
+        newToken: String,
+    ) = lock.withLock {
+        val session = (current.value as? SessionState.SignedIn)?.session
+        if (session?.token == oldToken) {
+            val next = session.copy(token = newToken)
+            // A failed save keeps the old token, which still works until it expires.
+            if (seal(newToken)?.let { save(it, next) } == true) current.value = SessionState.SignedIn(next)
+        }
+    }
 
     override fun expire(token: String) {
         scope.launch {
@@ -94,7 +108,8 @@ internal class DataStoreSessionRepository(
     private suspend fun clear() {
         current.value = SessionState.SignedOut
         try {
-            store.edit { it.clear() }
+            // Signing out replaces the screen, which cancels whoever asked.
+            withContext(NonCancellable) { store.edit { it.clear() } }
         } catch (e: IOException) {
             log.warning("session clear failed: ${e::class.simpleName}")
         }

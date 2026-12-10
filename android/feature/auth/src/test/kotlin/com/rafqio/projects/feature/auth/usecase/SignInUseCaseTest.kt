@@ -4,6 +4,7 @@ import com.rafqio.projects.core.common.AppError
 import com.rafqio.projects.core.common.Result
 import com.rafqio.projects.core.common.Session
 import com.rafqio.projects.core.common.SessionState
+import com.rafqio.projects.core.testing.FakeSessions
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

@@ -1,12 +1,14 @@
 package com.rafqio.projects.feature.auth.presentation
 
 import com.rafqio.projects.core.common.AppError
+import com.rafqio.projects.core.common.FormStatus
 import com.rafqio.projects.core.common.Result
 import com.rafqio.projects.core.common.Session
+import com.rafqio.projects.core.common.WAKE_HINT_AFTER_MILLIS
+import com.rafqio.projects.core.testing.FakeSessions
 import com.rafqio.projects.feature.auth.R
 import com.rafqio.projects.feature.auth.domain.FieldProblem
 import com.rafqio.projects.feature.auth.usecase.FakeAuthRepository
-import com.rafqio.projects.feature.auth.usecase.FakeSessions
 import com.rafqio.projects.feature.auth.usecase.SignInUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -119,13 +121,13 @@ class LogInViewModelTest {
     @Test
     fun `a slow login says the server is waking`() =
         runTest(dispatcher) {
-            auth.takesMillis = AUTH_WAKE_HINT_AFTER_MILLIS * 2
+            auth.takesMillis = WAKE_HINT_AFTER_MILLIS * 2
             typeGoodDetails()
 
             viewModel.onEvent(LogInEvent.Submit)
             runCurrent()
             assertEquals(FormStatus.Submitting, viewModel.state.value.status)
-            advanceTimeBy(AUTH_WAKE_HINT_AFTER_MILLIS + 1)
+            advanceTimeBy(WAKE_HINT_AFTER_MILLIS + 1)
 
             assertEquals(FormStatus.Waking, viewModel.state.value.status)
         }
@@ -133,7 +135,7 @@ class LogInViewModelTest {
     @Test
     fun `a fast login never shows the waking note`() =
         runTest(dispatcher) {
-            auth.takesMillis = AUTH_WAKE_HINT_AFTER_MILLIS / 2
+            auth.takesMillis = WAKE_HINT_AFTER_MILLIS / 2
             typeGoodDetails()
             val seen = mutableListOf<FormStatus>()
             backgroundScope.launch { viewModel.state.collect { seen += it.status } }

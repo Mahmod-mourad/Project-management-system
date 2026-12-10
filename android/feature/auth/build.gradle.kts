@@ -7,3 +7,7 @@ plugins {
 android {
     namespace = "com.rafqio.projects.feature.auth"
 }
+
+dependencies {
+    testImplementation(project(":core:testing"))
+}

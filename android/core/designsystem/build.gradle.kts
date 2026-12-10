@@ -7,3 +7,8 @@ plugins {
 android {
     namespace = "com.rafqio.projects.core.designsystem"
 }
+
+dependencies {
+    // api: SubmitArea takes a FormStatus.
+    api(project(":core:common"))
+}

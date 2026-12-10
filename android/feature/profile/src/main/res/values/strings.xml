@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Your profile</string>
+    <string name="profile_email_label">Email</string>
+    <string name="profile_role_label">Role</string>
+    <string name="profile_role_admin">Administrator</string>
+    <string name="profile_role_manager">Manager</string>
+    <string name="profile_role_member">Member</string>
+    <string name="profile_name_label">Full name</string>
+    <string name="profile_phone_label">Phone</string>
+    <string name="profile_department_label">Department</string>
+    <string name="profile_save">Save changes</string>
+    <string name="profile_saved">Your changes are saved.</string>
+    <string name="profile_retry">Try again</string>
+    <string name="profile_sign_out">Sign out</string>
+
+    <string name="profile_organisation_title">Organisation</string>
+    <string name="profile_organisation_unavailable">Couldn\'t load your organisation\'s details.</string>
+    <string name="profile_organisation_members">Members: %1$d</string>
+    <string name="profile_organisation_projects">Projects: %1$d</string>
+    <string name="profile_organisation_tasks">Tasks: %1$d</string>
+
+    <string name="profile_change_password">Change password</string>
+    <string name="profile_current_password_label">Current password</string>
+    <string name="profile_new_password_label">New password</string>
+    <string name="profile_repeat_password_label">Repeat new password</string>
+    <string name="profile_password_changed">Your password is changed.</string>
+
+    <string name="profile_delete_account">Delete account</string>
+    <string name="profile_delete_warning">This removes your account for good. Your organisation keeps its projects and tasks, but you can\'t sign in again.</string>
+    <string name="profile_delete_confirm">Delete my account</string>
+
+    <string name="profile_problem_name_required">Enter your name.</string>
+    <string name="profile_problem_password_required">Enter your password.</string>
+    <string name="profile_problem_password_short">Use at least %1$d characters.</string>
+    <string name="profile_problem_password_mismatch">The two new passwords don\'t match.</string>
+
+    <string name="profile_error_offline">You\'re offline. Check your connection and try again.</string>
+    <string name="profile_error_timeout">The server took too long to answer. Try again.</string>
+    <string name="profile_error_server_down">The server isn\'t answering right now. Try again in a minute.</string>
+    <string name="profile_error_rate_limited">Too many tries. Wait a few minutes, then try again.</string>
+    <string name="profile_error_forbidden">You don\'t have access to this. Your organisation\'s account may not be active.</string>
+    <string name="profile_error_check_details">The server didn\'t accept these details. Check them and try again.</string>
+    <string name="profile_error_wrong_password">That wasn\'t accepted. Check your current password.</string>
+    <string name="profile_error_still_needed">This account can\'t be deleted yet. If you are the only administrator, add another one first.</string>
+    <string name="profile_error_unexpected">Something went wrong. Try again.</string>
+</resources>

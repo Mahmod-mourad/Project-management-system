@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.rafqio.projects.core.designsystem.ProjectsTheme
+import com.rafqio.projects.feature.startup.StartupGate
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -14,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProjectsTheme {
-                AppRoot()
+                StartupGate(versionCode = BuildConfig.VERSION_CODE.toLong()) { AppRoot() }
             }
         }
     }

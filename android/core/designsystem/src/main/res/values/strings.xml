@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="design_back">Back</string>
+    <string name="design_submitting">One moment…</string>
+    <string name="design_waking">Waking the server. This can take up to a minute.</string>
+</resources>

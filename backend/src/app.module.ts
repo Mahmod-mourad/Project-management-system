@@ -7,6 +7,7 @@ import { TenantModule } from "./tenant/tenant.module"
 import { UserModule } from "./user/user.module"
 import { ProjectModule } from "./project/project.module"
 import { TaskModule } from "./task/task.module"
+import { DashboardModule } from "./dashboard/dashboard.module"
 import { NotificationModule } from "./notification/notification.module"
 import { SupabaseModule } from "./supabase/supabase.module"
 import { HealthController } from "./health/health.controller"
@@ -25,6 +26,7 @@ import { AppConfigController } from "./app-config/app-config.controller"
     ProjectModule,
     TaskModule,
     NotificationModule,
+    DashboardModule,
   ],
   controllers: [HealthController, AppConfigController],
   providers: [{ provide: APP_FILTER, useClass: DatabaseExceptionFilter }],

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Query, Headers } from "@nestjs/common"
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader, ApiQuery } from "@nestjs/swagger"
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { TaskService } from "./task.service"
-import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto"
+import { CreateTaskDto, TaskQueryDto, UpdateTaskDto } from "./dto/task.dto"
 import { TenantGuard } from "../common/guards/tenant.guard"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
 import { MANAGEMENT_ROLES, Roles } from "../common/decorators/roles.decorator"
@@ -23,9 +23,8 @@ export class TaskController {
 
   @Get()
   @ApiOperation({ summary: "Get all tasks for tenant" })
-  @ApiQuery({ name: "project_id", required: false })
-  findAll(@Headers('x-tenant-id') tenantId: string, @Query('project_id') projectId?: string) {
-    return this.taskService.findAll(tenantId, projectId)
+  findAll(@Headers('x-tenant-id') tenantId: string, @Query() query: TaskQueryDto) {
+    return this.taskService.findAll(tenantId, query)
   }
 
   @Get('by-status')

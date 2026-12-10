@@ -1,5 +1,6 @@
 import { IsString, IsOptional, IsEnum, IsDateString, IsUUID } from "class-validator"
 import { ApiProperty, PartialType } from "@nestjs/swagger"
+import { PageQueryDto } from "../../common/dto/page.dto"
 
 export enum TaskStatus {
   TODO = "todo",
@@ -53,3 +54,20 @@ export class CreateTaskDto {
 }
 
 export class UpdateTaskDto extends PartialType(CreateTaskDto) {}
+
+export class TaskQueryDto extends PageQueryDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  project_id?: string
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  assignee_id?: string
+
+  @ApiProperty({ enum: TaskStatus, required: false })
+  @IsOptional()
+  @IsEnum(TaskStatus)
+  status?: TaskStatus
+}

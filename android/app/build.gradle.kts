@@ -12,8 +12,8 @@ android {
     }
 
     // The emulator reaches the host's localhost at 10.0.2.2. The prod URL is
-    // not in the repo: pass -Pprojects.apiBaseUrl=https://... for a real
-    // release. The .invalid default can never reach a server by accident.
+    // not in the repo: pass -Pprojects.apiBaseUrl=https://host/api/v1/ for a
+    // real release. The .invalid default can never reach a server by accident.
     buildTypes {
         getByName("debug") {
             buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3001/api/v1/\"")
@@ -24,6 +24,17 @@ android {
                 "projects.apiBaseUrl must be an https URL ending in a slash, got: $url"
             }
             buildConfigField("String", "API_BASE_URL", "\"$url\"")
+        }
+    }
+}
+
+// The bundle is what goes to the store, so it may not carry the placeholder.
+// assembleRelease still builds without a URL, which is how CI checks R8.
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    val url = providers.gradleProperty("projects.apiBaseUrl").orElse("")
+    doFirst {
+        require(url.get().endsWith("/api/v1/")) {
+            "A store bundle needs -Pprojects.apiBaseUrl=https://host/api/v1/"
         }
     }
 }

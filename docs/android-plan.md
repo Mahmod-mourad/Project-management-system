@@ -19,6 +19,12 @@ Phase 6 still needs, and only the owner can give:
 - A run on a real phone, including TalkBack, which the emulator image does not have.
 - A logo, if there is one. The icon is a placeholder checklist (the web's `icon.svg` is the v0 logo).
 
+The release check (2026-12-10) says not ready to ship: besides the list above, nothing signs the
+release yet and the app links to no privacy policy (both Phase 7, they need the owner's key and
+URL). A store bundle is built with
+`./gradlew :app:bundleRelease -Pprojects.apiBaseUrl=https://host/api/v1/` and refuses to build
+without that URL.
+
 Paging 3 is not used: its types would leak into the plain-Kotlin domain layer, so lists load the
 next page with `limit` and `offset`.
 

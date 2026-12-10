@@ -24,6 +24,8 @@ export class FakeSupabase {
   authCalls: { op: "updatePassword" | "deleteUser"; id: string; password?: string }[] = []
 
   private readFailures = new Map<string, DbError>()
+  /** The next removal of a sign-in fails with this error. */
+  authDeleteError: DbError | null = null
 
   /** The next read of this table fails with this error. */
   failNextRead(table: string, error: DbError) {
@@ -63,7 +65,12 @@ export class FakeSupabase {
           return { error: null }
         },
         deleteUser: async (id: string) => {
+          const error = this.authDeleteError
+          this.authDeleteError = null
+          if (error) return { error }
           this.authCalls.push({ op: "deleteUser", id })
+          // The database removes the profile with its sign-in (ON DELETE CASCADE).
+          this.tables.profiles = (this.tables.profiles ?? []).filter((row) => row.id !== id)
           return { error: null }
         },
       },

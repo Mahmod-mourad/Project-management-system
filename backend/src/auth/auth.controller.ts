@@ -1,16 +1,13 @@
 import { Body, Controller, Post, UseGuards, Get, Request } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger"
 import { AccountService } from "./account.service"
-import { AuthService } from "./auth.service"
+import { AuthService, type SessionProfile } from "./auth.service"
 import { ChangePasswordDto, DeleteAccountDto, LoginDto } from "./dto/auth.dto"
 import { JwtAuthGuard } from "./guards/jwt-auth.guard"
 import { LoginRateLimitGuard } from "./guards/login-rate-limit.guard"
 
 interface AuthenticatedRequest {
-  user: {
-    id: string
-    [key: string]: unknown
-  }
+  user: SessionProfile
 }
 
 /**
@@ -41,7 +38,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Refresh access token' })
   refresh(@Request() req: AuthenticatedRequest) {
-    return this.authService.refreshToken(req.user.id);
+    return this.authService.refreshToken(req.user);
   }
 
   @Post('logout')

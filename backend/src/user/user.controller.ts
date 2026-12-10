@@ -9,6 +9,7 @@ import {
   ForbiddenException,
   UseGuards,
   Req,
+  UseInterceptors,
 } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { Request } from "express"
@@ -18,6 +19,7 @@ import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
 import { TenantGuard } from "../common/guards/tenant.guard"
 import { Roles } from "../common/decorators/roles.decorator"
 import { RolesGuard } from "../common/guards/roles.guard"
+import { ContactPrivacyInterceptor } from "../common/interceptors/contact-privacy.interceptor"
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -31,6 +33,7 @@ interface AuthenticatedRequest extends Request {
 @ApiBearerAuth()
 @ApiHeader({ name: "x-tenant-id", required: true })
 @UseGuards(JwtAuthGuard, TenantGuard, RolesGuard)
+@UseInterceptors(ContactPrivacyInterceptor)
 @Controller("users")
 export class UserController {
   constructor(private readonly userService: UserService) {}

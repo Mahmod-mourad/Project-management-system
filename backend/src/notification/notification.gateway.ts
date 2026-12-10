@@ -7,6 +7,7 @@ import {
 import { Server, Socket } from "socket.io"
 import { JwtService } from "@nestjs/jwt"
 import { Logger } from "@nestjs/common"
+import { AuthService } from "../auth/auth.service"
 
 @WebSocketGateway({
   cors: {
@@ -22,7 +23,10 @@ export class NotificationGateway implements OnGatewayConnection, OnGatewayDiscon
   private readonly logger = new Logger(NotificationGateway.name)
   private userSockets = new Map<string, Set<string>>() // userId -> Set of socketIds
 
-  constructor(private jwtService: JwtService) {}
+  constructor(
+    private jwtService: JwtService,
+    private authService: AuthService,
+  ) {}
 
   async handleConnection(client: Socket) {
     try {
@@ -32,9 +36,8 @@ export class NotificationGateway implements OnGatewayConnection, OnGatewayDiscon
         return
       }
 
-      const payload = this.jwtService.verify(token)
-      const userId = payload.sub
-      const tenantId = payload.tenant_id
+      // The same check as a request: an ended session may not listen either.
+      const { id: userId, tenant_id: tenantId } = await this.authService.authenticate(this.jwtService.verify(token))
 
       // Store user connection
       if (!this.userSockets.has(userId)) {

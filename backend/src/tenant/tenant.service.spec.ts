@@ -13,7 +13,9 @@ describe("TenantService", () => {
   const deleteQuery = jest.fn(() => ({ eq }))
   const from = jest.fn(() => ({ insert, select, update, delete: deleteQuery }))
 
-  const service = new TenantService({ client: { from } } as unknown as SupabaseService)
+  const rpc = jest.fn()
+
+  const service = new TenantService({ client: { from, rpc } } as unknown as SupabaseService)
 
   beforeEach(() => jest.clearAllMocks())
 
@@ -39,9 +41,18 @@ describe("TenantService", () => {
     await expect(service.findOne("missing")).rejects.toThrow(NotFoundException)
   })
 
-  it("deletes a tenant", async () => {
-    eq.mockResolvedValue({ error: null })
+  // Deleting only the row would leave every sign-in of its people behind.
+  it("deletes a tenant together with its sign-ins, in one database call", async () => {
+    rpc.mockResolvedValue({ error: null })
 
     await expect(service.remove("tenant-1")).resolves.toEqual({ message: "Tenant deleted successfully" })
+    expect(rpc).toHaveBeenCalledWith("delete_tenant", { target: "tenant-1" })
+    expect(deleteQuery).not.toHaveBeenCalled()
+  })
+
+  it("reports a tenant that could not be deleted", async () => {
+    rpc.mockResolvedValue({ error: { code: "08006", message: "connection failure" } })
+
+    await expect(service.remove("tenant-1")).rejects.toMatchObject({ code: "08006" })
   })
 })

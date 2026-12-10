@@ -6,7 +6,7 @@ import { AlertCircle, Plus, RefreshCw, Search } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useUsers, type User } from "@/hooks/use-users"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -144,7 +144,6 @@ export function UserManagement() {
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Avatar className="h-9 w-9">
-                          <AvatarImage src={user.avatar_url ?? undefined} alt="" />
                           <AvatarFallback>{initials(displayName(user))}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">

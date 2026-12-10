@@ -53,7 +53,9 @@ describe("writes that a phone can safely repeat", () => {
     app = moduleRef.createNestApplication()
     app.setGlobalPrefix("api/v1")
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
-    await app.init()
+    // Bound to the address supertest calls: a port free on every address can still
+    // be another program's on 127.0.0.1, which then answers instead.
+    await app.listen(0, "127.0.0.1")
   })
 
   afterAll(async () => {

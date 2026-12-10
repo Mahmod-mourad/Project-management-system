@@ -68,11 +68,6 @@ export class UpdateUserDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  avatar_url?: string
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
   phone?: string
 
   @ApiProperty({ required: false })

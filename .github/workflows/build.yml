@@ -118,6 +118,7 @@ jobs:
               psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
             done
           done
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f .github/check-account-removal.sql
 
   docker:
     runs-on: ubuntu-latest

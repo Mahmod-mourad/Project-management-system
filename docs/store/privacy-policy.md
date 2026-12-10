@@ -37,8 +37,8 @@ the app, and keep the service secure. We do not sell your information.
 
 ## Who can see it
 
-- People in your organisation can see your name, email address, role, phone number, department
-  and the work you are part of.
+- People in your organisation can see your name, role, department and the work you are part of.
+- Its administrators and managers can also see your email address and phone number.
 - We can access the information when needed to run, secure and support the service.
 - Our hosting providers process it for us: Render (application server) and Supabase (database and
   sign-in), in [HOSTING REGION].

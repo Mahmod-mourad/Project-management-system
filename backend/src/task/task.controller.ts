@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Query, Headers } from "@nestjs/common"
+import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Query, Headers, UseInterceptors } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { TaskService } from "./task.service"
 import { NewTaskDto, TaskQueryDto, UpdateTaskDto } from "./dto/task.dto"
@@ -6,11 +6,13 @@ import { TenantGuard } from "../common/guards/tenant.guard"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
 import { MANAGEMENT_ROLES, Roles } from "../common/decorators/roles.decorator"
 import { RolesGuard } from "../common/guards/roles.guard"
+import { ContactPrivacyInterceptor } from "../common/interceptors/contact-privacy.interceptor"
 
 @ApiTags("tasks")
 @ApiBearerAuth()
 @ApiHeader({ name: "x-tenant-id", required: true })
 @UseGuards(JwtAuthGuard, TenantGuard, RolesGuard)
+@UseInterceptors(ContactPrivacyInterceptor)
 @Controller("tasks")
 export class TaskController {
   constructor(private readonly taskService: TaskService) {}

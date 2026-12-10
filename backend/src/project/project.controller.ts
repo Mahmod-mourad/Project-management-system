@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Headers, Query } from "@nestjs/common"
+import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Headers, Query, UseInterceptors } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { ProjectService } from "./project.service"
 import { NewProjectDto, ProjectQueryDto, UpdateProjectDto } from "./dto/project.dto"
@@ -6,11 +6,13 @@ import { TenantGuard } from "../common/guards/tenant.guard"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
 import { MANAGEMENT_ROLES, Roles } from "../common/decorators/roles.decorator"
 import { RolesGuard } from "../common/guards/roles.guard"
+import { ContactPrivacyInterceptor } from "../common/interceptors/contact-privacy.interceptor"
 
 @ApiTags("projects")
 @ApiBearerAuth()
 @ApiHeader({ name: "x-tenant-id", required: true })
 @UseGuards(JwtAuthGuard, TenantGuard, RolesGuard)
+@UseInterceptors(ContactPrivacyInterceptor)
 @Controller("projects")
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}

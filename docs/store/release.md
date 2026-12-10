@@ -10,7 +10,8 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 1. **Deploy the API on HTTPS** (`render.yaml`). Use a paid plan for real users; the free one sleeps
    and the first request after that can time out.
-2. **Prepare the hosted database.** Run `scripts/01`, `02`, `03`, `05` and `06`. Never run
+2. **Prepare the hosted database.** Run `scripts/01`, `02`, `03`, `05`, `06` and `07`,
+   before the API that needs them is deployed. Never run
    `04-seed-demo-data.sql` there: its password is published in the README. Then create the first
    organisation (below).
 3. **Publish the privacy policy.** Fill in every `[...]` in [privacy-policy.md](privacy-policy.md),

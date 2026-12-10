@@ -1,12 +1,16 @@
 import { BadRequestException, ConflictException, Injectable } from "@nestjs/common"
 
 import { SupabaseService } from "../supabase/supabase.service"
+import { AuthService } from "./auth.service"
 import { ChangePasswordDto } from "./dto/auth.dto"
 
 /** What a signed-in user may do to their own account. */
 @Injectable()
 export class AccountService {
-  constructor(private supabaseService: SupabaseService) {}
+  constructor(
+    private supabaseService: SupabaseService,
+    private authService: AuthService,
+  ) {}
 
   async changePassword(userId: string, { current_password, new_password }: ChangePasswordDto) {
     await this.confirmPassword(userId, current_password)
@@ -14,22 +18,25 @@ export class AccountService {
     const { error } = await this.supabaseService.client.auth.admin.updateUserById(userId, { password: new_password })
     if (error) throw new BadRequestException("That password was not accepted")
 
-    return { message: "Password changed" }
+    // Whoever else holds a token is signed out; the caller carries on with this one.
+    return { message: "Password changed", access_token: await this.authService.revokeSessions(userId) }
   }
 
   /**
-   * The profile goes first, so that the database can still refuse to remove the
-   * last administrator while the sign-in exists.
+   * One call removes both: the profile goes with the sign-in (ON DELETE CASCADE),
+   * so a failure leaves the account whole and it can be tried again.
    */
   async deleteAccount(userId: string, password: string) {
     await this.confirmPassword(userId, password)
     await this.assertMayLeave(userId)
 
-    const { error: profileError } = await this.supabaseService.client.from("profiles").delete().eq("id", userId)
-    if (profileError) throw profileError
-
     const { error } = await this.supabaseService.client.auth.admin.deleteUser(userId)
-    if (error) throw error
+    if (error) {
+      // The database also refuses to lose the last administrator, when two leave
+      // at once. The sign-in service hides why, so ask again for a clear answer.
+      await this.assertMayLeave(userId)
+      throw error
+    }
 
     return { message: "Account deleted" }
   }

@@ -34,18 +34,15 @@ Still open:
 - No crash reporting. It needs a library, so it needs a decision.
 - From sections 3 and 4, in no phase yet: an all-tasks view with status tabs, avatars, an offline
   copy of the profile screen, and an unread count on the Alerts tab.
-- The API does not revoke tokens: signing out or changing the password leaves issued tokens valid,
-  and `POST /auth/refresh` keeps extending them. Needs a backend change of its own.
-- `POST /auth/delete-account` removes the profile before the sign-in, so a failure in between leaves
-  a sign-in nobody can remove. A database error while checking a token answers 401, which signs the
-  user out.
-- `avatar_url` accepts any text and the web loads it as an image, so a member can point it at their
-  own server and see the IP address of whoever opens the users page. Needs a backend change.
-- `GET /users` gives every signed-in member the email, phone, department and role of all colleagues.
-  The app's pickers only need id and name. Needs a decision, then a backend change of its own.
+- Signing out ends every session of the account, on all devices. There is no list of sessions and
+  no way to end just one.
+- Members see only their own email and phone; administrators and managers see everyone's.
+  Profile pictures cannot be set until there is somewhere trusted to keep them.
+- A member can change their own profile email to any unused address, and learn from the refusal
+  that a colleague has one. The web's profile form sends it, so closing this changes the web too.
 - Any member can create a task assigned to a colleague, so can write the text of that colleague's
-  notifications, as often as they like. The notification socket trusts the token without checking
-  the database (it sends nothing today).
+  notifications, as often as they like. A notification socket already open stays open after its
+  session ends (it sends nothing today).
 - Forms, lower priority: if a save reaches the server but its answer is lost, and the field is then
   put back before retrying, the retry does not send it. A team saved from the app replaces the whole
   team, including people someone else added while the form was open. A description over 20,000

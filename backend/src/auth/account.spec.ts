@@ -42,7 +42,9 @@ describe("the caller's own account", () => {
     app = moduleRef.createNestApplication()
     app.setGlobalPrefix("api/v1")
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
-    await app.init()
+    // Bound to the address supertest calls: a port free on every address can still
+    // be another program's on 127.0.0.1, which then answers instead.
+    await app.listen(0, "127.0.0.1")
   })
 
   afterEach(async () => {
@@ -105,12 +107,13 @@ describe("the caller's own account", () => {
       expect(db.authCalls).toEqual([])
     })
 
-    it("keeps the sign-in when the database refuses to remove the profile", async () => {
-      db.failNextWrite("profiles", { code: "23514", message: "profiles_last_admin" })
+    it("keeps the whole account when removing it fails, so it can be tried again", async () => {
+      db.authDeleteError = { code: "unexpected_failure", message: "Database error deleting user" }
 
-      await remove(MEMBER, "current-password").expect(400)
+      await remove(MEMBER, "current-password").expect(500)
+      expect(db.tables.profiles.map((profile) => profile.id)).toEqual([ADMIN, MEMBER])
 
-      expect(db.authCalls).toEqual([])
+      await remove(MEMBER, "current-password").expect(201)
     })
 
     it("keeps a platform administrator", async () => {

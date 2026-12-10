@@ -3,6 +3,15 @@ import { JwtService } from "@nestjs/jwt"
 import { SupabaseService } from "../supabase/supabase.service"
 import { LoginDto } from "./dto/auth.dto"
 
+/** The columns of a profile row that signing a token needs. */
+export interface SessionProfile {
+  id: string
+  tenant_id: string
+  email?: string
+  token_version?: number
+  is_platform_admin?: boolean
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -38,15 +47,8 @@ export class AuthService {
 
     await this.assertTenantActive(profile)
 
-    // Generate JWT token
-    const payload = {
-      sub: authData.user.id,
-      email: authData.user.email,
-      tenant_id: profile.tenant_id,
-    }
-
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: this.sign({ ...profile, id: authData.user.id, email: authData.user.email }),
       user: {
         id: authData.user.id,
         email: authData.user.email,
@@ -68,26 +70,51 @@ export class AuthService {
       .eq("id", userId)
       .single()
 
-    if (error || !profile) {
-      throw new UnauthorizedException("User not found")
+    // Only "no such row" says the account is gone. A database that cannot answer
+    // is a 500, so that nobody is signed out because of it.
+    if (error && error.code !== "PGRST116") throw error
+    if (!profile) throw new UnauthorizedException("User not found")
+
+    return profile
+  }
+
+  /** The profile behind a verified token, unless its sessions were ended since it was issued. */
+  async authenticate(payload: { sub: string; ver?: number }) {
+    const profile = await this.validateUser(payload.sub)
+
+    // Tokens and rows from before sessions could be ended both count as 0.
+    if ((payload.ver ?? 0) !== (profile.token_version ?? 0)) {
+      throw new UnauthorizedException("This session has ended")
     }
 
     return profile
   }
 
-  async refreshToken(userId: string) {
+  /** Ends every session of the user, and returns a token for one that starts now. */
+  async revokeSessions(userId: string): Promise<string> {
     const profile = await this.validateUser(userId)
+    const token_version = (profile.token_version ?? 0) + 1
+
+    const { error } = await this.supabaseService.client.from("profiles").update({ token_version }).eq("id", userId)
+    if (error) throw error
+
+    return this.sign({ ...profile, token_version })
+  }
+
+  /**
+   * Takes the profile the guard checked, not a fresh read: a sign-out arriving in
+   * between then leaves the new token as dead as the old one.
+   */
+  async refreshToken(profile: SessionProfile) {
     await this.assertTenantActive(profile)
 
-    const payload = {
-      sub: profile.id,
-      email: profile.email,
-      tenant_id: profile.tenant_id,
-    }
+    return { access_token: this.sign(profile) }
+  }
 
-    return {
-      access_token: this.jwtService.sign(payload),
-    }
+  private sign(profile: SessionProfile): string {
+    const { id: sub, email, tenant_id, token_version } = profile
+
+    return this.jwtService.sign({ sub, email, tenant_id, ver: token_version ?? 0 })
   }
 
   /**
@@ -111,9 +138,9 @@ export class AuthService {
     }
   }
 
+  /** Signs the user out everywhere: sessions are not tracked one by one. */
   async logout(userId: string) {
-    // Invalidate Supabase session
-    await this.supabaseService.client.auth.admin.signOut(userId)
+    await this.revokeSessions(userId)
 
     return { message: "Logged out successfully" }
   }

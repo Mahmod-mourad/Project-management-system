@@ -5,10 +5,10 @@ management system. The NestJS API stays the only backend. The app shows what the
 returns and never decides a permission or a calculation on its own.
 
 Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes), Phase 1
-(foundation), Phase 2 (sign in, profile, account) and the first part of Phase 3 (API paging and
-search, My tasks with an offline copy) are merged. The rest of Phase 3 (projects, project detail,
-dashboard, offline copies of each) is on `feat/android-projects`. The app has run on an emulator
-against the local API.
+(foundation), Phase 2 (sign in, profile, account) and Phase 3 (lists, project detail, dashboard,
+offline copies) are merged. Phase 4 is under way: creating and editing tasks is on
+`feat/android-writes`; creating and editing projects is next. It needs the API on
+`fix/api-safe-writes` to be deployed first, or every new task is refused.
 
 Paging 3 is not used: its types would leak into the plain-Kotlin domain layer, so lists load the
 next page with `limit` and `offset`.
@@ -16,8 +16,8 @@ next page with `limit` and `offset`.
 Still open:
 
 - Not run on a real phone. Change password and account deletion not tried on the emulator.
-- `GET /projects/:id` answered 404 on any database error, which made the app drop its saved copy.
-  The fix is on `fix/api-project-read-errors` and should ship before the app.
+- From sections 3 and 4, in no phase yet: an all-tasks view with status tabs, avatars, an offline
+  copy of the profile screen, and paging for `/notifications` (Phase 5).
 - The API does not revoke tokens: signing out or changing the password leaves issued tokens valid,
   and `POST /auth/refresh` keeps extending them. Needs a backend change of its own.
 - `POST /auth/delete-account` removes the profile before the sign-in, so a failure in between leaves

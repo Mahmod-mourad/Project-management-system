@@ -3,7 +3,9 @@ package com.rafqio.projects.feature.tasks.data
 import com.rafqio.projects.core.common.AppError
 import com.rafqio.projects.core.common.Result
 import com.rafqio.projects.core.common.SignedOutCleanup
+import com.rafqio.projects.core.common.fetchRows
 import com.rafqio.projects.core.common.map
+import com.rafqio.projects.core.common.wholePages
 import com.rafqio.projects.core.network.apiCall
 import com.rafqio.projects.feature.tasks.domain.PAGE_SIZE
 import com.rafqio.projects.feature.tasks.domain.Task
@@ -34,16 +36,19 @@ internal class TaskRepositoryImpl
 
         override suspend fun refresh(userId: String): Result<Boolean, AppError> =
             writing.withLock {
-                page(userId, offset = 0).map { rows ->
-                    cache.replace(userId, rows.mapIndexed { index, task -> task.toCached(userId, index) })
-                    rows.size == PAGE_SIZE
+                val wanted = wholePages(cache.count(userId), PAGE_SIZE)
+                fetchRows(wanted) { limit, offset ->
+                    apiCall { api.tasks(userId, limit = limit, offset = offset) }
+                }.map { answer ->
+                    cache.replace(userId, answer.rows.mapIndexed { index, task -> task.toCached(userId, index) })
+                    answer.hasMore
                 }
             }
 
         override suspend fun loadMore(userId: String): Result<Boolean, AppError> =
             writing.withLock {
                 val offset = cache.count(userId)
-                page(userId, offset).map { rows ->
+                apiCall { api.tasks(userId, limit = PAGE_SIZE, offset = offset) }.map { rows ->
                     cache.insert(rows.mapIndexed { index, task -> task.toCached(userId, offset + index) })
                     rows.size == PAGE_SIZE
                 }
@@ -55,9 +60,4 @@ internal class TaskRepositoryImpl
         ): Result<List<Task>, AppError> =
             apiCall { api.tasks(userId, limit = PAGE_SIZE, offset = 0, text = text) }
                 .map { rows -> rows.map { it.toTask() } }
-
-        private suspend fun page(
-            userId: String,
-            offset: Int,
-        ) = apiCall { api.tasks(userId, limit = PAGE_SIZE, offset = offset) }
     }

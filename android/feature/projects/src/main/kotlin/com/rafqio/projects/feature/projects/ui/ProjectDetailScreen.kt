@@ -33,6 +33,7 @@ import java.time.format.FormatStyle
 @Composable
 internal fun ProjectDetailScreen(
     onBack: () -> Unit,
+    onOpenTask: (String) -> Unit,
     viewModel: ProjectDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -40,7 +41,7 @@ internal fun ProjectDetailScreen(
         viewModel.refresh()
         onPauseOrDispose {}
     }
-    ProjectDetailContent(state, viewModel::refresh, onBack)
+    ProjectDetailContent(state, viewModel::refresh, onBack, onOpenTask)
 }
 
 @Composable
@@ -48,16 +49,20 @@ internal fun ProjectDetailContent(
     state: CachedState<ProjectDetail>,
     onRefresh: () -> Unit,
     onBack: () -> Unit,
+    onOpenTask: (String) -> Unit = {},
 ) = ScreenList(
     title = state.data?.name ?: stringResource(R.string.projects_detail_title),
     refreshing = state.refreshing && state.data != null,
     onRefresh = onRefresh,
     onBack = onBack,
 ) {
-    cached(state, onRefresh) { project -> detail(project) }
+    cached(state, onRefresh) { project -> detail(project, onOpenTask) }
 }
 
-private fun LazyListScope.detail(project: ProjectDetail) {
+private fun LazyListScope.detail(
+    project: ProjectDetail,
+    onOpenTask: (String) -> Unit,
+) {
     item { Overview(project) }
     item { Section(R.string.projects_team) }
     if (project.team.isEmpty()) item { Text(stringResource(R.string.projects_no_team)) }
@@ -65,8 +70,8 @@ private fun LazyListScope.detail(project: ProjectDetail) {
     item { Section(R.string.projects_tasks) }
     if (project.tasks.isEmpty()) item { Text(stringResource(R.string.projects_no_tasks)) }
     items(project.tasks, key = { it.id }) { task ->
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(Spacing.md).semantics(mergeDescendants = true) {}) {
+        Card(onClick = { onOpenTask(task.id) }, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(Spacing.md)) {
                 Text(task.title)
                 if (task.done) {
                     Text(

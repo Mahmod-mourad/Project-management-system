@@ -10,7 +10,10 @@ import com.rafqio.projects.feature.projects.ui.ProjectsScreen
 import kotlinx.serialization.Serializable
 
 /** The list, and the project reached from it. */
-fun NavGraphBuilder.projectsScreens(navController: NavController) {
+fun NavGraphBuilder.projectsScreens(
+    navController: NavController,
+    onOpenTask: (String) -> Unit,
+) {
     composable<ProjectsRoute> { entry ->
         ProjectsScreen(
             // A second tap while the first is still opening is ignored.
@@ -21,8 +24,13 @@ fun NavGraphBuilder.projectsScreens(navController: NavController) {
             },
         )
     }
-    composable<ProjectDetailRoute> {
-        ProjectDetailScreen(onBack = dropUnlessResumed { navController.popBackStack() })
+    composable<ProjectDetailRoute> { entry ->
+        ProjectDetailScreen(
+            onBack = dropUnlessResumed { navController.popBackStack() },
+            onOpenTask = {
+                if (entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onOpenTask(it)
+            },
+        )
     }
 }
 

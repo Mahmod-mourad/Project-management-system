@@ -1,8 +1,12 @@
 package com.rafqio.projects.feature.tasks.data
 
 import com.rafqio.projects.feature.tasks.domain.Task
+import com.rafqio.projects.feature.tasks.domain.TaskDraft
 import com.rafqio.projects.feature.tasks.domain.TaskPriority
 import com.rafqio.projects.feature.tasks.domain.TaskStatus
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
@@ -52,4 +56,66 @@ private fun dateOf(wire: String?): LocalDate? =
         } catch (_: DateTimeParseException) {
             null
         }
+    }
+
+internal fun TaskDetailDto.toDraft() =
+    TaskDraft(
+        title = title,
+        description = description.orEmpty(),
+        status = statusOf(status).takeUnless { it == TaskStatus.Unknown },
+        priority = priorityOf(priority).takeUnless { it == TaskPriority.Unknown },
+        projectId = projectId,
+        assigneeId = assigneeId,
+        dueDate = dateOf(dueDate),
+    )
+
+internal fun TaskDraft.toBody(id: String) =
+    TaskBody(
+        title = title,
+        description = description.ifEmpty { null },
+        projectId = projectId,
+        assigneeId = assigneeId,
+        dueDate = dueDate?.toString(),
+        status = status?.wire(),
+        priority = priority?.wire(),
+        id = id,
+    )
+
+/** The fields that differ. A null is sent as null, which clears it on the server. */
+internal fun changes(
+    before: TaskDraft,
+    after: TaskDraft,
+): JsonObject {
+    val old = before.fields()
+    return JsonObject(after.fields().filter { (name, value) -> old[name] != value })
+}
+
+private fun TaskDraft.fields(): Map<String, JsonElement> =
+    mapOf(
+        "title" to JsonPrimitive(title),
+        "description" to JsonPrimitive(description.ifEmpty { null }),
+        "status" to JsonPrimitive(status?.wire()),
+        "priority" to JsonPrimitive(priority?.wire()),
+        "project_id" to JsonPrimitive(projectId),
+        "assignee_id" to JsonPrimitive(assigneeId),
+        "due_date" to JsonPrimitive(dueDate?.toString()),
+    )
+
+private fun TaskStatus.wire() =
+    when (this) {
+        TaskStatus.Todo -> "todo"
+        TaskStatus.InProgress -> "in_progress"
+        TaskStatus.InReview -> "in_review"
+        TaskStatus.Completed -> "completed"
+        TaskStatus.Cancelled -> "cancelled"
+        TaskStatus.Unknown -> null
+    }
+
+private fun TaskPriority.wire() =
+    when (this) {
+        TaskPriority.Low -> "low"
+        TaskPriority.Medium -> "medium"
+        TaskPriority.High -> "high"
+        TaskPriority.Urgent -> "urgent"
+        TaskPriority.Unknown -> null
     }

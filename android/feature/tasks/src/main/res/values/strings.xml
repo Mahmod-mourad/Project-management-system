@@ -26,4 +26,21 @@
     <string name="tasks_error_rate_limited">Too many tries. Wait a few minutes.</string>
     <string name="tasks_error_forbidden">You don\'t have access to this. Your organisation\'s account may not be active.</string>
     <string name="tasks_error_unexpected">Something went wrong.</string>
+
+    <string name="tasks_new_title">New task</string>
+    <string name="tasks_edit_title">Edit task</string>
+    <string name="tasks_save">Save task</string>
+    <string name="tasks_field_title">Title</string>
+    <string name="tasks_field_description">Description</string>
+    <string name="tasks_field_status">Status</string>
+    <string name="tasks_field_priority">Priority</string>
+    <string name="tasks_field_project">Project</string>
+    <string name="tasks_field_assignee">Assigned to</string>
+    <string name="tasks_field_due">Due date: %1$s</string>
+    <string name="tasks_no_project">No project</string>
+    <string name="tasks_nobody">Nobody</string>
+    <string name="tasks_problem_title_required">Enter a title.</string>
+    <string name="tasks_problem_title_long">Keep the title under 256 characters.</string>
+    <string name="tasks_error_refused">The server didn\'t accept this. A project or person may have been removed.</string>
+    <string name="tasks_error_gone">This task no longer exists.</string>
 </resources>

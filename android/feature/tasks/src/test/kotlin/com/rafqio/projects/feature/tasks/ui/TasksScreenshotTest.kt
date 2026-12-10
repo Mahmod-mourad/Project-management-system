@@ -15,7 +15,10 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.rafqio.projects.core.designsystem.ProjectsTheme
 import com.rafqio.projects.feature.tasks.R
+import com.rafqio.projects.feature.tasks.domain.Named
+import com.rafqio.projects.feature.tasks.domain.TaskDraft
 import com.rafqio.projects.feature.tasks.presentation.MyTasksUiState
+import com.rafqio.projects.feature.tasks.presentation.TaskFormUiState
 import com.rafqio.projects.feature.tasks.presentation.TasksContent
 import com.rafqio.projects.feature.tasks.task
 import org.junit.Rule
@@ -77,6 +80,17 @@ internal class TasksScreenshotTest(
         @Composable
         private fun Tasks(state: MyTasksUiState) = MyTasksContent(state, onEvent = {})
 
+        @Composable
+        private fun Form() =
+            TaskFormContent(
+                TaskFormUiState(
+                    isNew = false,
+                    draft = TaskDraft(title = "Write the release notes", description = "For the 1.0 launch."),
+                    projects = listOf(Named("p", "Website")),
+                ),
+                TaskFormActions(),
+            )
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun shots(): List<Array<Any>> =
@@ -85,6 +99,9 @@ internal class TasksScreenshotTest(
                 Shot("list_dark", R.string.tasks_load_more, dark = true) { Tasks(list) },
                 Shot("list_font200", R.string.tasks_title, fontScale = 2f) { Tasks(list) },
                 Shot("stale_light", R.string.tasks_title) { Tasks(stale) },
+                Shot("form_light", R.string.tasks_save) { Form() },
+                Shot("form_dark", R.string.tasks_save, dark = true) { Form() },
+                Shot("form_font200", R.string.tasks_edit_title, fontScale = 2f) { Form() },
                 Shot("empty_light", R.string.tasks_empty) { Tasks(MyTasksUiState(content = TasksContent.Empty)) },
             ).map { arrayOf(it) }
     }

@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import com.rafqio.projects.core.designsystem.Spacing
 import com.rafqio.projects.feature.tasks.R
 import com.rafqio.projects.feature.tasks.domain.Task
@@ -21,9 +20,11 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-internal fun TaskCard(task: Task) =
-    // Read as one item: title, project, status, date.
-    Card(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+internal fun TaskCard(
+    task: Task,
+    onClick: () -> Unit,
+) = // A clickable card is read as one item: title, project, status, date.
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
             Text(task.title, style = MaterialTheme.typography.titleMedium)
             task.projectName?.let { Muted(it) }
@@ -45,7 +46,7 @@ private fun Muted(text: String) =
     )
 
 @StringRes
-private fun TaskStatus.label(): Int? =
+internal fun TaskStatus.label(): Int? =
     when (this) {
         TaskStatus.Todo -> R.string.tasks_status_todo
         TaskStatus.InProgress -> R.string.tasks_status_in_progress
@@ -56,7 +57,7 @@ private fun TaskStatus.label(): Int? =
     }
 
 @StringRes
-private fun TaskPriority.label(): Int? =
+internal fun TaskPriority.label(): Int? =
     when (this) {
         TaskPriority.Low -> R.string.tasks_priority_low
         TaskPriority.Medium -> R.string.tasks_priority_medium

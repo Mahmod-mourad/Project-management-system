@@ -191,6 +191,18 @@ describe("access control over HTTP", () => {
       await as(ADMIN).patch(`/projects/${id(999)}`, { name: "x" }).expect(404)
     })
 
+    it("changes only the team when that is all the request holds", async () => {
+      await as(ADMIN).patch(`/projects/${OUR_PROJECT}`, { team_member_ids: [MEMBER] }).expect(200)
+
+      expect(db.tables.project_members).toEqual([expect.objectContaining({ user_id: MEMBER })])
+    })
+
+    it("answers 404 for the team of a foreign project, and writes nothing", async () => {
+      await as(ADMIN).patch(`/projects/${THEIR_PROJECT}`, { team_member_ids: [MEMBER] }).expect(404)
+
+      expect(db.writes).toEqual([])
+    })
+
     it("leaves the team alone when team_member_ids is null", async () => {
       await as(ADMIN).patch(`/projects/${OUR_PROJECT}`, { name: "x", team_member_ids: null }).expect(200)
 

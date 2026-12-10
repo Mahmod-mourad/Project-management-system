@@ -127,6 +127,8 @@ class Query implements PromiseLike<Result> {
     const matched = rows.filter((row) => this.matchers.every((matches) => matches(row)))
 
     if (this.op === "select") return this.shape(matched)
+    // PostgREST changes nothing and returns no row for an update with no columns.
+    if (this.op === "update" && Object.keys(this.values as Row).length === 0) return this.shape([])
 
     const failure = this.db.takeFailure(this.table)
     if (failure) return { data: null, error: failure }

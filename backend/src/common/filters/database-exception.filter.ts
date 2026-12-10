@@ -17,6 +17,7 @@ const ANSWERS: Record<string, [HttpStatus, string]> = {
 /** Constraints worth naming to the user. */
 const CONSTRAINTS: Record<string, string> = {
   projects_dates_ordered: "end_date cannot be before start_date",
+  profiles_last_admin: "An organisation needs at least one administrator",
 }
 
 /**

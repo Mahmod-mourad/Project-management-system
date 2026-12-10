@@ -10,6 +10,7 @@ import { TaskModule } from "./task/task.module"
 import { NotificationModule } from "./notification/notification.module"
 import { SupabaseModule } from "./supabase/supabase.module"
 import { HealthController } from "./health/health.controller"
+import { AppConfigController } from "./app-config/app-config.controller"
 
 @Module({
   imports: [
@@ -25,7 +26,7 @@ import { HealthController } from "./health/health.controller"
     TaskModule,
     NotificationModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, AppConfigController],
   providers: [{ provide: APP_FILTER, useClass: DatabaseExceptionFilter }],
 })
 export class AppModule {}

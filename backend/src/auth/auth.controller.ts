@@ -1,7 +1,8 @@
 import { Body, Controller, Post, UseGuards, Get, Request } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger"
+import { AccountService } from "./account.service"
 import { AuthService } from "./auth.service"
-import { LoginDto } from "./dto/auth.dto"
+import { ChangePasswordDto, DeleteAccountDto, LoginDto } from "./dto/auth.dto"
 import { JwtAuthGuard } from "./guards/jwt-auth.guard"
 import { LoginRateLimitGuard } from "./guards/login-rate-limit.guard"
 
@@ -23,7 +24,10 @@ interface AuthenticatedRequest {
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly accountService: AccountService,
+  ) {}
 
   @Post("login")
   @UseGuards(LoginRateLimitGuard)
@@ -46,6 +50,22 @@ export class AuthController {
   @ApiOperation({ summary: 'Logout user' })
   logout(@Request() req: AuthenticatedRequest) {
     return this.authService.logout(req.user.id);
+  }
+
+  @Post("change-password")
+  @UseGuards(JwtAuthGuard, LoginRateLimitGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Change your own password" })
+  changePassword(@Request() req: AuthenticatedRequest, @Body() dto: ChangePasswordDto) {
+    return this.accountService.changePassword(req.user.id, dto)
+  }
+
+  @Post("delete-account")
+  @UseGuards(JwtAuthGuard, LoginRateLimitGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Delete your own account" })
+  deleteAccount(@Request() req: AuthenticatedRequest, @Body() dto: DeleteAccountDto) {
+    return this.accountService.deleteAccount(req.user.id, dto.password)
   }
 
   @Get('profile')

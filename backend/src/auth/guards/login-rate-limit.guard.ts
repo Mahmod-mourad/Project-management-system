@@ -22,7 +22,7 @@ export function clientNetwork(ip: string): string {
 }
 
 /**
- * Limits sign-in attempts per address and account, and per address overall.
+ * Limits password attempts per address and account, and per address overall.
  *
  * The account limit includes the address so that a stranger cannot lock someone
  * else out. Successful sign-ins count too. Counts are held in memory: they are
@@ -43,7 +43,10 @@ export class LoginRateLimitGuard implements CanActivate {
     // Address first: once it is blocked, new emails create no new entries, so
     // nobody can flood the map to push their own counters out of it.
     this.count(`address:${address}`, PER_ADDRESS)
-    this.count(`account:${address}:${email}`, PER_ACCOUNT)
+    // A signed-in caller confirming a password is counted by who they are, from
+    // anywhere: only the holder of their token can reach that counter.
+    const userId: unknown = request.user?.id
+    this.count(userId ? `user:${userId}` : `account:${address}:${email}`, PER_ACCOUNT)
     return true
   }
 

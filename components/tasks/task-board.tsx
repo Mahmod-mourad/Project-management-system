@@ -4,7 +4,9 @@ import { useMemo, useState } from "react"
 import { AlertCircle, Plus, RefreshCw } from "lucide-react"
 
 import { useTasks } from "@/hooks/use-tasks"
+import { canDeleteTasks } from "@/lib/permissions"
 import type { Task } from "@/lib/types"
+import { useAuth } from "@/components/auth/auth-provider"
 import { useProjects } from "@/hooks/use-projects"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -48,6 +50,8 @@ export function TaskBoard({ projectId, title = "Tasks" }: TaskBoardProps) {
   const { tasks, loading, error, fetchTasks, createTask, updateTask, deleteTask } =
     useTasks(projectId)
   const { projects } = useProjects()
+  const { user } = useAuth()
+  const canDelete = canDeleteTasks(user?.role)
 
   const [editing, setEditing] = useState<Task | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -216,14 +220,16 @@ export function TaskBoard({ projectId, title = "Tasks" }: TaskBoardProps) {
                           </SelectContent>
                         </Select>
 
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => handleDelete(task)}
-                        >
-                          Delete
-                        </Button>
+                        {canDelete && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs"
+                            onClick={() => handleDelete(task)}
+                          >
+                            Delete
+                          </Button>
+                        )}
                       </div>
                     </div>
                   ))

@@ -5,7 +5,9 @@ import Link from "next/link"
 import { AlertCircle, Plus, RefreshCw } from "lucide-react"
 
 import { useProjects } from "@/hooks/use-projects"
+import { canManageProjects } from "@/lib/permissions"
 import type { Project } from "@/lib/types"
+import { useAuth } from "@/components/auth/auth-provider"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -47,6 +49,8 @@ function formatDate(value: string | null | undefined) {
 export function ProjectsManagement() {
   const { projects, loading, error, fetchProjects, createProject, updateProject, deleteProject } =
     useProjects()
+  const { user } = useAuth()
+  const canManage = canManageProjects(user?.role)
 
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -90,15 +94,17 @@ export function ProjectsManagement() {
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
-          <Button
-            onClick={() => {
-              setEditing(null)
-              setDialogOpen(true)
-            }}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            New project
-          </Button>
+          {canManage && (
+            <Button
+              onClick={() => {
+                setEditing(null)
+                setDialogOpen(true)
+              }}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              New project
+            </Button>
+          )}
         </div>
       </div>
 
@@ -151,7 +157,9 @@ export function ProjectsManagement() {
           ) : filtered.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground">
               {projects.length === 0
-                ? "No projects yet. Create the first one."
+                ? canManage
+                  ? "No projects yet. Create the first one."
+                  : "No projects yet."
                 : "No projects match those filters."}
             </div>
           ) : (
@@ -163,7 +171,7 @@ export function ProjectsManagement() {
                   <TableHead>Priority</TableHead>
                   <TableHead>Starts</TableHead>
                   <TableHead>Due</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  {canManage && <TableHead className="text-right">Actions</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -189,21 +197,23 @@ export function ProjectsManagement() {
                     </TableCell>
                     <TableCell>{formatDate(project.start_date)}</TableCell>
                     <TableCell>{formatDate(project.end_date)}</TableCell>
-                    <TableCell className="space-x-2 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditing(project)
-                          setDialogOpen(true)
-                        }}
-                      >
-                        Edit
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(project)}>
-                        Delete
-                      </Button>
-                    </TableCell>
+                    {canManage && (
+                      <TableCell className="space-x-2 text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditing(project)
+                            setDialogOpen(true)
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(project)}>
+                          Delete
+                        </Button>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>

@@ -32,5 +32,13 @@ class FakeSessions(
         if (session?.token == oldToken) state.value = SessionState.SignedIn(session.copy(token = newToken))
     }
 
+    override suspend fun rotate(
+        userId: String,
+        newToken: String,
+    ) {
+        val session = (state.value as? SessionState.SignedIn)?.session
+        if (session?.userId == userId) state.value = SessionState.SignedIn(session.copy(token = newToken))
+    }
+
     override fun expire(token: String) = Unit
 }

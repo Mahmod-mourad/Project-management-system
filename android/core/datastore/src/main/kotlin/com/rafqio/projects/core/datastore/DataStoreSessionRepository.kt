@@ -68,6 +68,19 @@ internal class DataStoreSessionRepository(
         }
     }
 
+    override suspend fun rotate(
+        userId: String,
+        newToken: String,
+    ) = lock.withLock {
+        val session = (current.value as? SessionState.SignedIn)?.session
+        if (session?.userId == userId) {
+            val next = session.copy(token = newToken)
+            // If this fails, the next start finds the dead token and asks for a login.
+            seal(newToken)?.let { save(it, next) }
+            current.value = SessionState.SignedIn(next)
+        }
+    }
+
     override fun expire(token: String) {
         scope.launch {
             lock.withLock {

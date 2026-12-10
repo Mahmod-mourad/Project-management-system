@@ -172,4 +172,31 @@ class DataStoreSessionRepositoryTest {
 
             assertEquals(SessionState.SignedIn(next), sessions.state.value)
         }
+
+    @Test
+    fun `a forced rotation replaces whatever token the same user holds, and is saved`() =
+        runTest {
+            val sessions = repository()
+            sessions.signIn(session.copy(token = "jwt-refreshed"))
+
+            sessions.rotate("u1", "jwt-3")
+
+            val rotated = SessionState.SignedIn(session.copy(token = "jwt-3"))
+            assertEquals(rotated, sessions.state.value)
+            assertEquals(rotated, repository().settled())
+        }
+
+    @Test
+    fun `a forced rotation leaves another user, or nobody, alone`() =
+        runTest {
+            val sessions = repository()
+            sessions.signIn(session)
+
+            sessions.rotate("someone-else", "jwt-3")
+            assertEquals(SessionState.SignedIn(session), sessions.state.value)
+
+            sessions.signOut()
+            sessions.rotate("u1", "jwt-3")
+            assertEquals(SessionState.SignedOut, sessions.state.value)
+        }
 }

@@ -26,6 +26,17 @@ class ChangePasswordUseCaseTest {
         }
 
     @Test
+    fun `takes the new token even if a refresh replaced the old one meanwhile`() =
+        runTest {
+            profiles.newToken = "jwt-3"
+            profiles.whileChangingPassword = { sessions.renew("jwt-1", "jwt-2") }
+
+            change("old-pass", "new-pass")
+
+            assertEquals("jwt-3", token())
+        }
+
+    @Test
     fun `keeps its token when the server sends none, as an older one does`() =
         runTest {
             change("old-pass", "new-pass")

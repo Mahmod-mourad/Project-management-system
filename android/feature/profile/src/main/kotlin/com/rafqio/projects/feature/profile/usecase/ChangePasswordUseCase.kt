@@ -17,12 +17,12 @@ internal class ChangePasswordUseCase
             current: String,
             new: String,
         ): Result<Unit, AppError> {
-            val before = (sessions.state.value as? SessionState.SignedIn)?.session?.token
+            val userId = (sessions.state.value as? SessionState.SignedIn)?.session?.userId
             return when (val changed = profiles.changePassword(current, new)) {
                 is Result.Failure -> changed
                 is Result.Success -> {
                     val fresh = changed.value
-                    if (before != null && fresh != null) sessions.renew(before, fresh)
+                    if (userId != null && fresh != null) sessions.rotate(userId, fresh)
                     Result.Success(Unit)
                 }
             }

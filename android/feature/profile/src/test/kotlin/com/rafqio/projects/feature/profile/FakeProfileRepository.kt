@@ -24,6 +24,7 @@ internal class FakeProfileRepository : ProfileRepository {
     var failWith: AppError? = null
     var takesMillis = 0L
     var newToken: String? = null
+    var whileChangingPassword: suspend () -> Unit = {}
     val calls = mutableListOf<String>()
 
     override suspend fun profile() = profileAnswer.also { calls += "profile" }
@@ -41,7 +42,10 @@ internal class FakeProfileRepository : ProfileRepository {
     override suspend fun changePassword(
         current: String,
         new: String,
-    ) = answer("change-password", newToken)
+    ): Result<String?, AppError> {
+        whileChangingPassword()
+        return answer("change-password", newToken)
+    }
 
     override suspend fun deleteAccount(password: String) = answer("delete-account", Unit)
 

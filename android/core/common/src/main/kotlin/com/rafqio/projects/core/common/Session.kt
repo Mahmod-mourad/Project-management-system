@@ -57,6 +57,16 @@ interface SessionRepository {
     )
 
     /**
+     * The server ended every earlier token of [userId] and issued [newToken].
+     * Takes it whatever token is held now, if that user is still signed in, and
+     * keeps it in memory even if it can't be saved: the old one is dead.
+     */
+    suspend fun rotate(
+        userId: String,
+        newToken: String,
+    )
+
+    /**
      * The server rejected [token]. Signs out only if it is still the current
      * token, so a late 401 from an old session can't end a new one.
      */

@@ -225,6 +225,11 @@ class AuthInterceptorTest {
             newToken: String,
         ) = Unit
 
+        override suspend fun rotate(
+            userId: String,
+            newToken: String,
+        ) = Unit
+
         override fun expire(token: String) {
             expired += token
         }

@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 data class Session(
     val token: String,
     val userId: String,
+    /** The organisation. Every call to a tenant route names it in a header. */
+    val tenantId: String,
     val role: String,
 ) {
     // Never the token: this ends up in logs and crash reports.

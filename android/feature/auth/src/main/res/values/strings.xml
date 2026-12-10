@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_log_in_title">Log in</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_log_in_button">Log in</string>
+    <string name="auth_no_account">Use the account your administrator set up for you.</string>
+    <string name="auth_submitting">One moment…</string>
+    <string name="auth_waking">Waking the server. The first sign-in can take up to a minute.</string>
+
+    <string name="auth_error_wrong_details">That email and password don\'t match an account.</string>
+    <string name="auth_error_check_details">The server didn\'t accept these details. Check them and try again.</string>
+    <string name="auth_error_organisation_inactive">Your organisation\'s account isn\'t active. Contact your administrator.</string>
+    <string name="auth_error_offline">You\'re offline. Check your connection and try again.</string>
+    <string name="auth_error_timeout">The server took too long to answer. Try again.</string>
+    <string name="auth_error_server_down">The server isn\'t answering right now. Try again in a minute.</string>
+    <string name="auth_error_rate_limited">Too many tries. Wait a few minutes, then try again.</string>
+    <string name="auth_error_unexpected">Something went wrong. Try again.</string>
+
+    <string name="auth_problem_email_required">Enter your email.</string>
+    <string name="auth_problem_email_shape">That doesn\'t look like an email address.</string>
+    <string name="auth_problem_password_required">Enter your password.</string>
+</resources>

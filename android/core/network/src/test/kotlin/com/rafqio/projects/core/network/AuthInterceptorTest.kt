@@ -50,12 +50,14 @@ class AuthInterceptorTest {
     }
 
     @Test
-    fun `signed in, calls to the API carry the token`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+    fun `signed in, calls to the API carry the token and the organisation`() {
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
 
         call(api)
 
-        assertEquals("Bearer jwt-1", api.takeRequest().headers["Authorization"])
+        val sent = api.takeRequest()
+        assertEquals("Bearer jwt-1", sent.headers["Authorization"])
+        assertEquals("t1", sent.headers["x-tenant-id"])
     }
 
     @Test
@@ -69,16 +71,18 @@ class AuthInterceptorTest {
 
     @Test
     fun `the token never goes to another host`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
 
         call(elsewhere)
 
-        assertNull(elsewhere.takeRequest().headers["Authorization"])
+        val sent = elsewhere.takeRequest()
+        assertNull(sent.headers["Authorization"])
+        assertNull(sent.headers["x-tenant-id"])
     }
 
     @Test
     fun `a 401 on a call that sent a token expires that token`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
 
         call(api, code = 401)
 
@@ -96,7 +100,7 @@ class AuthInterceptorTest {
 
     @Test
     fun `a 403 is not a session problem`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
 
         call(api, code = 403)
 
@@ -105,7 +109,7 @@ class AuthInterceptorTest {
 
     @Test
     fun `the token never goes to another host on the same port`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
         val otherName = if (api.hostName == "localhost") "127.0.0.1" else "localhost"
         api.enqueue(MockResponse.Builder().build())
 
@@ -128,7 +132,7 @@ class AuthInterceptorTest {
 
     @Test
     fun `a redirect to another host arrives without the token`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
         api.enqueue(
             MockResponse
                 .Builder()
@@ -145,7 +149,7 @@ class AuthInterceptorTest {
 
     @Test
     fun `a 401 from a host the API redirected to signs nobody out`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
         api.enqueue(
             MockResponse
                 .Builder()
@@ -172,7 +176,7 @@ class AuthInterceptorTest {
 
     @Test
     fun `a login call sends no token, and its 401 signs nobody out`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
         api.enqueue(MockResponse.Builder().code(401).build())
 
         retrofit().login().execute()
@@ -183,7 +187,7 @@ class AuthInterceptorTest {
 
     @Test
     fun `an unmarked Retrofit call still carries the token`() {
-        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "member"))
+        sessions.state.value = SessionState.SignedIn(Session("jwt-1", "u1", "t1", "member"))
         api.enqueue(MockResponse.Builder().build())
 
         retrofit().profile().execute()

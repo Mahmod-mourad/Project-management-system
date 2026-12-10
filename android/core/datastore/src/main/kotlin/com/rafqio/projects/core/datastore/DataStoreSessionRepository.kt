@@ -79,6 +79,7 @@ internal class DataStoreSessionRepository(
             store.edit {
                 it[TOKEN] = sealed
                 it[USER_ID] = session.userId
+                it[TENANT_ID] = session.tenantId
                 it[ROLE] = session.role
             }
             true
@@ -102,10 +103,10 @@ internal class DataStoreSessionRepository(
     // Any piece missing or unreadable means signed out, never half a session.
     private fun read(stored: Preferences): SessionState {
         val token = stored[TOKEN]?.let(::unseal)
-        val userId = stored[USER_ID]
-        val role = stored[ROLE]
-        return if (token != null && userId != null && role != null) {
-            SessionState.SignedIn(Session(token, userId, role))
+        val identity = listOfNotNull(stored[USER_ID], stored[TENANT_ID], stored[ROLE])
+        return if (token != null && identity.size == IDENTITY_VALUES) {
+            val (userId, tenantId, role) = identity
+            SessionState.SignedIn(Session(token, userId, tenantId, role))
         } else {
             SessionState.SignedOut
         }
@@ -141,6 +142,8 @@ internal class DataStoreSessionRepository(
         val TOKEN = stringPreferencesKey("token")
         val USER_ID = stringPreferencesKey("user_id")
         val ROLE = stringPreferencesKey("role")
+        val TENANT_ID = stringPreferencesKey("tenant_id")
+        private const val IDENTITY_VALUES = 3
         private val log = Logger.getLogger("session")
     }
 }

@@ -22,7 +22,7 @@ class DataStoreSessionRepositoryTest {
     @TempDir
     lateinit var dir: File
 
-    private val session = Session(token = "jwt-1", userId = "u1", role = "member")
+    private val session = Session(token = "jwt-1", userId = "u1", tenantId = "t1", role = "member")
 
     private var store: DataStore<Preferences>? = null
 
@@ -91,6 +91,7 @@ class DataStoreSessionRepositoryTest {
                 it[DataStoreSessionRepository.TOKEN] = "sealed"
                 it[DataStoreSessionRepository.USER_ID] = "u1"
                 it[DataStoreSessionRepository.ROLE] = "member"
+                it[DataStoreSessionRepository.TENANT_ID] = "t1"
             }
 
             assertEquals(SessionState.SignedOut, repository(cipher = BrokenDecryptCipher).settled())
@@ -102,6 +103,7 @@ class DataStoreSessionRepositoryTest {
             store().edit {
                 it[DataStoreSessionRepository.TOKEN] = ReversibleCipher.encrypt("jwt-1")
                 it[DataStoreSessionRepository.ROLE] = "member"
+                it[DataStoreSessionRepository.TENANT_ID] = "t1"
             }
 
             assertEquals(SessionState.SignedOut, repository().settled())

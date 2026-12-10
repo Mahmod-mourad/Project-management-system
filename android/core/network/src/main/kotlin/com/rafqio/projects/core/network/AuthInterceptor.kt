@@ -12,7 +12,7 @@ import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 import javax.inject.Inject
 
 /**
- * Sends the session's token to the API, and only to the API: the same client
+ * Sends the session's token and organisation to the API, and only to the API: the same client
  * may later fetch images from another host, which must never see it. OkHttp
  * drops the header itself if the API redirects to another host.
  *
@@ -33,10 +33,17 @@ class AuthInterceptor
 
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
-            val token = (sessions.state.value as? SessionState.SignedIn)?.session?.token
-            if (token == null || !request.url.isOn(api) || request.isUnauthenticated()) return chain.proceed(request)
+            val session = (sessions.state.value as? SessionState.SignedIn)?.session
+            if (session == null || !request.url.isOn(api) || request.isUnauthenticated()) return chain.proceed(request)
 
-            val response = chain.proceed(request.newBuilder().header("Authorization", "Bearer $token").build())
+            val token = session.token
+            val signed =
+                request
+                    .newBuilder()
+                    .header("Authorization", "Bearer $token")
+                    .header("x-tenant-id", session.tenantId)
+                    .build()
+            val response = chain.proceed(signed)
             // After redirects this is the final answer: only the API's own 401 ends the session.
             if (response.code == HTTP_UNAUTHORIZED && response.request.url.isOn(api)) sessions.expire(token)
             return response

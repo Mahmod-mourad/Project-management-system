@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { containsPattern } from "../common/search"
 import { assertInTenant } from "../common/tenant-references"
 import { SupabaseService } from "../supabase/supabase.service"
@@ -74,7 +74,8 @@ export class ProjectService {
       .eq("tasks.tenant_id", tenantId)
       .single()
 
-    if (error) throw new NotFoundException("Project not found")
+    // A missing row becomes 404 in the exception filter; a real failure stays one.
+    if (error) throw error
     return data
   }
 

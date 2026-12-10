@@ -23,6 +23,19 @@ export class FakeSupabase {
   passwordAccepted: (email: string, password: string) => string | null = () => null
   authCalls: { op: "updatePassword" | "deleteUser"; id: string; password?: string }[] = []
 
+  private readFailures = new Map<string, DbError>()
+
+  /** The next read of this table fails with this error. */
+  failNextRead(table: string, error: DbError) {
+    this.readFailures.set(table, error)
+  }
+
+  takeReadFailure(table: string): DbError | undefined {
+    const error = this.readFailures.get(table)
+    this.readFailures.delete(table)
+    return error
+  }
+
   /** The next write to this table fails with this error. */
   failNextWrite(table: string, error: DbError) {
     this.failures.set(table, error)
@@ -171,6 +184,9 @@ class Query implements PromiseLike<Result> {
   private run(): Result {
     const rows = (this.db.tables[this.table] ??= [])
     const matched = rows.filter((row) => this.matchers.every((matches) => matches(row)))
+
+    const broken = this.op === "select" ? this.db.takeReadFailure(this.table) : undefined
+    if (broken) return { data: null, error: broken }
 
     if (this.op === "select" && this.countOnly) return { data: null, error: null, count: matched.length }
     if (this.op === "select" && this.window) return this.shape(matched.slice(this.window[0], this.window[1] + 1))

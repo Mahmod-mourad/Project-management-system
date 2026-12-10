@@ -124,6 +124,17 @@ describe("paged lists and the dashboard", () => {
     })
   })
 
+  // The app deletes its saved copy on a 404, so only a missing row may say it.
+  it("answers a database failure while reading a project as a failure, not as not found", async () => {
+    db.failNextRead("projects", { code: "57014", message: "statement timeout" })
+
+    await get(`/projects/${id(30)}`).expect(500)
+  })
+
+  it("answers 404 for a project of another tenant", async () => {
+    await get(`/projects/${id(32)}`).expect(404)
+  })
+
   it("needs a signed-in caller for the summary", async () => {
     await request(app.getHttpServer()).get("/api/v1/dashboard/summary").expect(401)
   })

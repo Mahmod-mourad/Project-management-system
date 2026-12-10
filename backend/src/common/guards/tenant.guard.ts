@@ -34,12 +34,15 @@ export class TenantGuard implements CanActivate {
       throw new ForbiddenException("Tenant does not match the authenticated user")
     }
 
-    const { data: tenant } = await this.supabaseService.client
+    const { data: tenant, error } = await this.supabaseService.client
       .from("tenants")
       .select("*")
       .eq("id", tenantId)
       .eq("status", "active")
       .single()
+
+    // An outage is not an inactive account: only "no such row" says that.
+    if (error && error.code !== "PGRST116") throw error
 
     if (!tenant) {
       // 403, not 401: the token is fine, and the web app signs out on any 401.

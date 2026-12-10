@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common"
+import { insertOrRepeat } from "../common/repeatable-insert"
 import { containsPattern } from "../common/search"
 import { assertInTenant } from "../common/tenant-references"
 import { SupabaseService } from "../supabase/supabase.service"
-import { CreateProjectDto, ProjectQueryDto, UpdateProjectDto } from "./dto/project.dto"
+import { NewProjectDto, ProjectQueryDto, UpdateProjectDto } from "./dto/project.dto"
 
 @Injectable()
 export class ProjectService {
@@ -16,17 +17,11 @@ export class ProjectService {
    * used the documented field failed on "column team_member_ids does not exist",
    * and project_members was never written by anything.
    */
-  async create(tenantId: string, createProjectDto: CreateProjectDto) {
-    const { team_member_ids, ...projectColumns } = createProjectDto
+  async create(tenantId: string, newProjectDto: NewProjectDto) {
+    const { team_member_ids, ...projectColumns } = newProjectDto
     await this.assertManager(tenantId, projectColumns.manager_id)
 
-    const { data, error } = await this.supabaseService.client
-      .from("projects")
-      .insert({ ...projectColumns, tenant_id: tenantId })
-      .select()
-      .single()
-
-    if (error) throw error
+    const data = await insertOrRepeat(this.supabaseService.client, "projects", tenantId, projectColumns)
 
     await this.replaceTeam(tenantId, data.id, team_member_ids)
 
@@ -107,35 +102,58 @@ export class ProjectService {
    * the request said nothing about the team.
    *
    * Only profiles inside the tenant are accepted, so naming somebody else's user
-   * id adds nobody rather than putting an outsider on the project.
+   * id adds nobody rather than putting an outsider on the project. New people go
+   * in before anyone is taken out, so a failure halfway never empties a team.
    */
   private async replaceTeam(tenantId: string, projectId: string, memberIds?: string[]): Promise<void> {
     // null passes @IsOptional, and means the same as leaving the field out.
     if (!memberIds) return
 
-    const { error: clearError } = await this.supabaseService.client
+    const wanted = await this.profilesInTenant(tenantId, memberIds)
+    const current = await this.teamOf(projectId)
+
+    const toAdd = wanted.filter((id) => !current.includes(id))
+    if (toAdd.length > 0) {
+      const { error } = await this.supabaseService.client
+        .from("project_members")
+        .insert(toAdd.map((id) => ({ project_id: projectId, user_id: id })))
+
+      if (error) throw error
+    }
+
+    const toRemove = current.filter((id) => !wanted.includes(id))
+    if (toRemove.length === 0) return
+
+    const { error } = await this.supabaseService.client
       .from("project_members")
       .delete()
       .eq("project_id", projectId)
+      .in("user_id", toRemove)
 
-    if (clearError) throw clearError
+    if (error) throw error
+  }
 
-    if (memberIds.length === 0) return
+  private async profilesInTenant(tenantId: string, ids: string[]): Promise<string[]> {
+    if (ids.length === 0) return []
 
-    const { data: members, error: lookupError } = await this.supabaseService.client
+    const { data, error } = await this.supabaseService.client
       .from("profiles")
       .select("id")
       .eq("tenant_id", tenantId)
-      .in("id", memberIds)
+      .in("id", ids)
 
-    if (lookupError) throw lookupError
-    if (!members || members.length === 0) return
+    if (error) throw error
+    return (data ?? []).map((profile) => profile.id)
+  }
 
-    const { error: insertError } = await this.supabaseService.client
+  private async teamOf(projectId: string): Promise<string[]> {
+    const { data, error } = await this.supabaseService.client
       .from("project_members")
-      .insert(members.map((member) => ({ project_id: projectId, user_id: member.id })))
+      .select("user_id")
+      .eq("project_id", projectId)
 
-    if (insertError) throw insertError
+    if (error) throw error
+    return (data ?? []).map((member) => member.user_id)
   }
 
   private assertManager(tenantId: string, managerId: string | undefined) {
@@ -168,6 +186,9 @@ export class ProjectService {
         .eq("status", "completed"),
       this.supabaseService.client.from("project_members").select("id", { count: "exact" }).eq("project_id", projectId),
     ])
+
+    const failed = tasks.error ?? completedTasks.error ?? teamMembers.error
+    if (failed) throw failed
 
     return {
       totalTasks: tasks.count || 0,

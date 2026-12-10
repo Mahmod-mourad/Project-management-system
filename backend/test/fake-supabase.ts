@@ -36,14 +36,15 @@ export class FakeSupabase {
     return error
   }
 
-  /** The next write to this table fails with this error. */
-  failNextWrite(table: string, error: DbError) {
-    this.failures.set(table, error)
+  /** The next write to this table (or the next of one kind of write) fails with this error. */
+  failNextWrite(table: string, error: DbError, op?: "insert" | "update" | "delete") {
+    this.failures.set(op ? `${table}:${op}` : table, error)
   }
 
-  takeFailure(table: string): DbError | undefined {
-    const error = this.failures.get(table)
-    this.failures.delete(table)
+  takeFailure(table: string, op: string): DbError | undefined {
+    const key = this.failures.has(`${table}:${op}`) ? `${table}:${op}` : table
+    const error = this.failures.get(key)
+    this.failures.delete(key)
     return error
   }
 
@@ -194,11 +195,13 @@ class Query implements PromiseLike<Result> {
     // PostgREST changes nothing and returns no row for an update with no columns.
     if (this.op === "update" && Object.keys(this.values as Row).length === 0) return this.shape([])
 
-    const failure = this.db.takeFailure(this.table)
+    const failure = this.db.takeFailure(this.table, this.op)
     if (failure) return { data: null, error: failure }
     this.db.writes.push({ table: this.table, op: this.op, values: this.values })
 
     if (this.op === "insert") {
+      const taken = ([] as Row[]).concat(this.values as Row[]).some((row) => row.id && rows.some((r) => r.id === row.id))
+      if (taken) return { data: null, error: { code: "23505", message: "duplicate key" } }
       const added = ([] as Row[]).concat(this.values as Row[]).map((row) => ({ id: this.db.newId(), ...row }))
       rows.push(...added)
       return this.shape(added)

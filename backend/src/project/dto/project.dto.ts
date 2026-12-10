@@ -64,6 +64,14 @@ export class CreateProjectDto {
 
 export class UpdateProjectDto extends PartialType(CreateProjectDto) {}
 
+/** What POST accepts: see NewTaskDto for why the id may be named. */
+export class NewProjectDto extends CreateProjectDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  id?: string
+}
+
 export class ProjectQueryDto extends PageQueryDto {
   @ApiProperty({ enum: ProjectStatus, required: false })
   @IsOptional()

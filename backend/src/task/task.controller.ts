@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Query, Headers } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { TaskService } from "./task.service"
-import { CreateTaskDto, TaskQueryDto, UpdateTaskDto } from "./dto/task.dto"
+import { NewTaskDto, TaskQueryDto, UpdateTaskDto } from "./dto/task.dto"
 import { TenantGuard } from "../common/guards/tenant.guard"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
 import { MANAGEMENT_ROLES, Roles } from "../common/decorators/roles.decorator"
@@ -17,8 +17,8 @@ export class TaskController {
 
   @Post()
   @ApiOperation({ summary: "Create a new task" })
-  create(@Body() createTaskDto: CreateTaskDto, @Headers('x-tenant-id') tenantId: string) {
-    return this.taskService.create(tenantId, createTaskDto)
+  create(@Body() newTaskDto: NewTaskDto, @Headers('x-tenant-id') tenantId: string) {
+    return this.taskService.create(tenantId, newTaskDto)
   }
 
   @Get()

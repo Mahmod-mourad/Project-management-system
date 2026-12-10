@@ -1,24 +1,17 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
+import { insertOrRepeat } from "../common/repeatable-insert"
 import { containsPattern } from "../common/search"
 import { assertInTenant } from "../common/tenant-references"
 import { SupabaseService } from "../supabase/supabase.service"
-import { CreateTaskDto, TaskQueryDto, UpdateTaskDto } from "./dto/task.dto"
+import { NewTaskDto, TaskQueryDto, UpdateTaskDto } from "./dto/task.dto"
 
 @Injectable()
 export class TaskService {
   constructor(private supabaseService: SupabaseService) {}
 
-  async create(tenantId: string, createTaskDto: CreateTaskDto) {
-    await this.assertReferences(tenantId, createTaskDto)
-
-    const { data, error } = await this.supabaseService.client
-      .from("tasks")
-      .insert({ ...createTaskDto, tenant_id: tenantId })
-      .select()
-      .single()
-
-    if (error) throw error
-    return data
+  async create(tenantId: string, newTaskDto: NewTaskDto) {
+    await this.assertReferences(tenantId, newTaskDto)
+    return insertOrRepeat(this.supabaseService.client, "tasks", tenantId, newTaskDto)
   }
 
   async findAll(tenantId: string, { project_id, assignee_id, status, q, limit, offset = 0 }: TaskQueryDto = {}) {
@@ -58,20 +51,18 @@ export class TaskService {
       .eq("id", id)
       .single()
 
-    if (error) throw new NotFoundException("Task not found")
+    // A missing row becomes 404 in the exception filter; a real failure stays one.
+    if (error) throw error
     return data
   }
 
   async update(tenantId: string, id: string, updateTaskDto: UpdateTaskDto) {
     await this.assertReferences(tenantId, updateTaskDto)
 
-    const { data, error } = await this.supabaseService.client
-      .from("tasks")
-      .update(updateTaskDto)
-      .eq("tenant_id", tenantId)
-      .eq("id", id)
-      .select()
-      .single()
+    // An update with no columns returns no row, so "change nothing" reads it.
+    const tasks = this.supabaseService.client.from("tasks")
+    const query = Object.keys(updateTaskDto).length ? tasks.update(updateTaskDto) : tasks.select()
+    const { data, error } = await query.eq("tenant_id", tenantId).eq("id", id).select().single()
 
     if (error) throw error
     return data

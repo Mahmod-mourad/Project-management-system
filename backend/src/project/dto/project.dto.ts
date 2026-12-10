@@ -1,5 +1,6 @@
 import { IsString, IsOptional, IsEnum, IsDateString, IsArray, IsUUID } from "class-validator"
 import { ApiProperty, PartialType } from "@nestjs/swagger"
+import { PageQueryDto } from "../../common/dto/page.dto"
 
 export enum ProjectStatus {
   PLANNING = "planning",
@@ -62,3 +63,10 @@ export class CreateProjectDto {
 }
 
 export class UpdateProjectDto extends PartialType(CreateProjectDto) {}
+
+export class ProjectQueryDto extends PageQueryDto {
+  @ApiProperty({ enum: ProjectStatus, required: false })
+  @IsOptional()
+  @IsEnum(ProjectStatus)
+  status?: ProjectStatus
+}

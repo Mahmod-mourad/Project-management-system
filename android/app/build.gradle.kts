@@ -29,11 +29,13 @@ android {
 
     if (signingFile.exists()) {
         val key = Properties().apply { signingFile.inputStream().use(::load) }
+
+        fun value(name: String): String = requireNotNull(key.getProperty(name)) { "${signingFile.name} has no $name" }
         signingConfigs.create("upload") {
-            storeFile = file(key.getProperty("storeFile"))
-            storePassword = key.getProperty("storePassword")
-            keyAlias = key.getProperty("keyAlias")
-            keyPassword = key.getProperty("keyPassword")
+            storeFile = file(value("storeFile"))
+            storePassword = value("storePassword")
+            keyAlias = value("keyAlias")
+            keyPassword = value("keyPassword")
         }
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("upload")
     }
@@ -57,7 +59,8 @@ android {
 
 // The bundle is what goes to the store, so it may not carry the placeholder.
 // assembleRelease still builds without a URL, which is how CI checks R8.
-tasks.matching { it.name == "bundleRelease" }.configureEach {
+// It guards the task that writes the .aab: bundleRelease runs after the file exists.
+tasks.matching { it.name == "packageReleaseBundle" }.configureEach {
     val url = providers.gradleProperty("projects.apiBaseUrl").orElse("")
     val privacyUrl = providers.gradleProperty("projects.privacyUrl").orElse("")
     doFirst {

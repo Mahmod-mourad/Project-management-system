@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -36,7 +35,7 @@ fun DateField(
         value?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(it) }
             ?: stringResource(R.string.design_no_date)
     Row(modifier = Modifier.fillMaxWidth()) {
-        OutlinedButton(onClick = { picking = true }, enabled = enabled, modifier = Modifier.weight(1f)) {
+        SecondaryButton(onClick = { picking = true }, enabled = enabled, modifier = Modifier.weight(1f)) {
             Text(stringResource(label, shown))
         }
         if (value != null) {

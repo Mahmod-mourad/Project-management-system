@@ -3,7 +3,6 @@ package com.rafqio.projects.feature.notifications.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafqio.projects.core.common.AppError
 import com.rafqio.projects.core.common.CachedState
 import com.rafqio.projects.core.designsystem.ScreenList
+import com.rafqio.projects.core.designsystem.SecondaryButton
 import com.rafqio.projects.core.designsystem.cached
 import com.rafqio.projects.core.designsystem.loadMessage
 import com.rafqio.projects.feature.notifications.R
@@ -95,7 +95,7 @@ private fun ListButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+    SecondaryButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(label))
     }
     // Always there, so a screen reader hears the text when it arrives.

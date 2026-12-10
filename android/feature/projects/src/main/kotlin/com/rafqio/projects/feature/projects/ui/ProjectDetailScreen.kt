@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +21,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafqio.projects.core.common.CachedState
 import com.rafqio.projects.core.designsystem.ScreenList
+import com.rafqio.projects.core.designsystem.SecondaryButton
 import com.rafqio.projects.core.designsystem.Spacing
 import com.rafqio.projects.core.designsystem.cached
 import com.rafqio.projects.feature.projects.R
@@ -60,7 +60,7 @@ internal fun ProjectDetailContent(
     onBack = onBack,
 ) {
     cached(state, onRefresh) { project ->
-        onEdit?.let { item { OutlinedButton(onClick = it) { Text(stringResource(R.string.projects_edit_title)) } } }
+        onEdit?.let { item { SecondaryButton(onClick = it) { Text(stringResource(R.string.projects_edit_title)) } } }
         detail(project, onOpenTask)
     }
 }

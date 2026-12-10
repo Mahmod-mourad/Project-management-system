@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.rafqio.projects.core.designsystem.SecondaryButton
 import com.rafqio.projects.core.designsystem.Spacing
 import com.rafqio.projects.feature.tasks.R
 import com.rafqio.projects.feature.tasks.presentation.TasksContent
@@ -36,7 +36,7 @@ internal fun Placeholder(
         TasksContent.NothingFound -> Text(stringResource(R.string.tasks_nothing_found))
         is TasksContent.Failed -> {
             Text(stringResource(content.message))
-            OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.tasks_retry)) }
+            SecondaryButton(onClick = onRetry) { Text(stringResource(R.string.tasks_retry)) }
         }
         // The list draws these itself.
         is TasksContent.Tasks -> Unit
@@ -50,7 +50,7 @@ internal fun LoadMore(
     onClick: () -> Unit,
 ) = Column {
     error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-    OutlinedButton(onClick = onClick, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
+    SecondaryButton(onClick = onClick, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(if (loading) R.string.tasks_loading else R.string.tasks_load_more))
     }
 }

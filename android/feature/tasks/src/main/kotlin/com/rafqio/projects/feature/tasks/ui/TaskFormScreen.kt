@@ -2,7 +2,6 @@ package com.rafqio.projects.feature.tasks.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafqio.projects.core.designsystem.FormScreen
+import com.rafqio.projects.core.designsystem.SecondaryButton
 import com.rafqio.projects.core.designsystem.SubmitArea
 import com.rafqio.projects.feature.tasks.R
 import com.rafqio.projects.feature.tasks.presentation.TaskFormUiState
@@ -52,7 +52,7 @@ internal fun TaskFormContent(
         }
         loadError != null -> {
             Text(stringResource(loadError))
-            OutlinedButton(onClick = actions.onRetry) { Text(stringResource(R.string.tasks_retry)) }
+            SecondaryButton(onClick = actions.onRetry) { Text(stringResource(R.string.tasks_retry)) }
         }
         else -> {
             val loading = stringResource(R.string.tasks_loading)

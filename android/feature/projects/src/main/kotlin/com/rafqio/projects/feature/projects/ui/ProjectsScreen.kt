@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafqio.projects.core.common.CachedState
 import com.rafqio.projects.core.designsystem.FormTextField
 import com.rafqio.projects.core.designsystem.ScreenList
+import com.rafqio.projects.core.designsystem.SecondaryButton
 import com.rafqio.projects.core.designsystem.Spacing
 import com.rafqio.projects.core.designsystem.cached
 import com.rafqio.projects.core.designsystem.loadMessage
@@ -124,7 +124,7 @@ private fun More(
     onLoadMore: () -> Unit,
 ) = Column {
     state.loadMoreError?.let { Text(stringResource(it.loadMessage()), color = MaterialTheme.colorScheme.error) }
-    OutlinedButton(
+    SecondaryButton(
         onClick = onLoadMore,
         enabled = !state.loadingMore && !refreshing,
         modifier = Modifier.fillMaxWidth(),

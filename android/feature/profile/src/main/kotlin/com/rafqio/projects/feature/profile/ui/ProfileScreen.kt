@@ -3,7 +3,6 @@ package com.rafqio.projects.feature.profile.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafqio.projects.core.designsystem.FormScreen
 import com.rafqio.projects.core.designsystem.ProjectsTheme
+import com.rafqio.projects.core.designsystem.SecondaryButton
 import com.rafqio.projects.feature.profile.R
 import com.rafqio.projects.feature.profile.presentation.ProfileContent
 import com.rafqio.projects.feature.profile.presentation.ProfileEvent
@@ -53,20 +53,20 @@ internal fun ProfileScreenContent(
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
-            OutlinedButton(onClick = { onEvent(ProfileEvent.Retry) }, modifier = Modifier.fillMaxWidth()) {
+            SecondaryButton(onClick = { onEvent(ProfileEvent.Retry) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.profile_retry))
             }
         }
         is ProfileContent.Ready -> {
             ProfileForm(content, onEvent)
             OrganisationCard(content.organisation)
-            OutlinedButton(onClick = onChangePassword, modifier = Modifier.fillMaxWidth()) {
+            SecondaryButton(onClick = onChangePassword, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.profile_change_password))
             }
         }
     }
     // Outside the when: someone who is offline can still sign out.
-    OutlinedButton(
+    SecondaryButton(
         onClick = { onEvent(ProfileEvent.SignOut) },
         enabled = !state.signingOut,
         modifier = Modifier.fillMaxWidth(),

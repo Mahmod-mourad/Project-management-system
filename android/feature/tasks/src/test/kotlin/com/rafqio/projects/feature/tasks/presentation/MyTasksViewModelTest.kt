@@ -139,4 +139,28 @@ class MyTasksViewModelTest {
 
             assertEquals(TasksContent.NothingFound, shown())
         }
+
+    @Test
+    fun `a failed refresh says nothing over search results`() =
+        runTest(dispatcher) {
+            tasks.takesMillis = SEARCH_PAUSE_MILLIS * 4
+            tasks.failWith = AppError.Offline
+            viewModel
+            viewModel.onEvent(MyTasksEvent.SearchChanged("Task"))
+            advanceUntilIdle()
+
+            assertEquals(null, viewModel.state.value.notice)
+        }
+
+    @Test
+    fun `a very long search is cut to what the server accepts`() =
+        runTest(dispatcher) {
+            viewModel
+            advanceUntilIdle()
+
+            viewModel.onEvent(MyTasksEvent.SearchChanged("x".repeat(150)))
+            advanceUntilIdle()
+
+            assertEquals(100, tasks.searches.single().length)
+        }
 }

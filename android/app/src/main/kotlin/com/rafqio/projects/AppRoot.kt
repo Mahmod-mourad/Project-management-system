@@ -80,5 +80,8 @@ private suspend fun NavHostController.followSession(signedIn: Boolean) {
             popUpTo(graph.id) { inclusive = true }
             launchSingleTop = true
         }
+        // A tab left behind is saved aside, not on the stack, so popping misses
+        // it. Without this the next person gets the last one's screen back.
+        clearSavedTabs()
     }
 }

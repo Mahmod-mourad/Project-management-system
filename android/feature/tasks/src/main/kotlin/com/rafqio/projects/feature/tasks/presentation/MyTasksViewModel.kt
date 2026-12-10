@@ -90,7 +90,11 @@ internal class MyTasksViewModel
                 refreshedOnce = true
                 failure = (result as? Result.Failure)?.error?.tasksMessage()
                 val more = (result as? Result.Success)?.value ?: mutableState.value.canLoadMore
-                mutableState.update { it.copy(refreshing = false, notice = failure, canLoadMore = more) }
+                mutableState.update {
+                    // The notice is about the saved list, not about search results.
+                    val notice = if (it.search.isBlank()) failure else null
+                    it.copy(refreshing = false, notice = notice, canLoadMore = more)
+                }
                 showSaved()
             }
         }
@@ -101,6 +105,7 @@ internal class MyTasksViewModel
             mutableState.update { it.copy(loadingMore = true) }
             viewModelScope.launch {
                 val result = loadMoreTasks()
+                if (result is Result.Success) failure = null
                 mutableState.update {
                     when (result) {
                         is Result.Success -> it.copy(loadingMore = false, canLoadMore = result.value, notice = null)

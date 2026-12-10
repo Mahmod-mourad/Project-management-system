@@ -8,7 +8,10 @@ import com.rafqio.projects.feature.tasks.domain.PAGE_SIZE
 import com.rafqio.projects.feature.tasks.domain.Task
 import com.rafqio.projects.feature.tasks.domain.TaskPriority
 import com.rafqio.projects.feature.tasks.domain.TaskStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TaskRepositoryImplTest {
     private val server = MockWebServer()
     private val cache = FakeCachedTaskDao()
@@ -115,6 +119,19 @@ class TaskRepositoryImplTest {
 
             assertEquals("ship it", sent().queryParameter("q"))
             assertEquals("7", (found as Result.Success).value.single().id)
+            assertEquals(emptyList<Int>(), savedIds())
+        }
+
+    @Test
+    fun `signing out during a refresh leaves nothing behind`() =
+        runTest {
+            reply(page(1..2))
+            val refresh = launch { repository.refresh("me") }
+            runCurrent()
+
+            repository.clear()
+            refresh.join()
+
             assertEquals(emptyList<Int>(), savedIds())
         }
 }

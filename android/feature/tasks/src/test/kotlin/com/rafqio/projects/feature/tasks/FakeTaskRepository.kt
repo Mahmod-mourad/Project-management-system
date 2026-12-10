@@ -9,6 +9,7 @@ import com.rafqio.projects.feature.tasks.domain.Task
 import com.rafqio.projects.feature.tasks.domain.TaskPriority
 import com.rafqio.projects.feature.tasks.domain.TaskRepository
 import com.rafqio.projects.feature.tasks.domain.TaskStatus
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.LocalDate
 
@@ -26,10 +27,12 @@ internal class FakeTaskRepository : TaskRepository {
     var hasMore = false
     val searches = mutableListOf<String>()
     var loads = 0
+    var takesMillis = 0L
 
     override fun saved(userId: String) = cache
 
     override suspend fun refresh(userId: String): Result<Boolean, AppError> {
+        delay(takesMillis)
         failWith?.let { return Result.Failure(it) }
         cache.value = onServer
         return Result.Success(hasMore)

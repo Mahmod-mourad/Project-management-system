@@ -8,6 +8,9 @@ import com.rafqio.projects.feature.tasks.domain.Task
 import com.rafqio.projects.feature.tasks.domain.TaskRepository
 import javax.inject.Inject
 
+/** The server refuses a longer search. */
+private const val MAX_SEARCH_LENGTH = 100
+
 internal class SearchMyTasksUseCase
     @Inject
     constructor(
@@ -19,7 +22,7 @@ internal class SearchMyTasksUseCase
             return if (session == null) {
                 Result.Failure(AppError.Unauthorized)
             } else {
-                tasks.search(session.userId, text.trim())
+                tasks.search(session.userId, text.trim().take(MAX_SEARCH_LENGTH))
             }
         }
     }

@@ -2,6 +2,7 @@ package com.rafqio.projects.feature.tasks.data
 
 import com.rafqio.projects.core.common.AppError
 import com.rafqio.projects.core.common.Result
+import com.rafqio.projects.core.common.SignedOutCleanup
 import com.rafqio.projects.core.common.map
 import com.rafqio.projects.core.network.apiCall
 import com.rafqio.projects.feature.tasks.domain.PAGE_SIZE
@@ -21,8 +22,12 @@ internal class TaskRepositoryImpl
     constructor(
         private val api: TasksApi,
         private val cache: CachedTaskDao,
-    ) : TaskRepository {
+    ) : TaskRepository,
+        SignedOutCleanup {
         private val writing = Mutex()
+
+        // Waits for a refresh in flight, so it can't write after the delete.
+        override suspend fun clear() = writing.withLock { cache.deleteAll() }
 
         override fun saved(userId: String): Flow<List<Task>> =
             cache.observe(userId).map { rows -> rows.map { it.toTask() } }

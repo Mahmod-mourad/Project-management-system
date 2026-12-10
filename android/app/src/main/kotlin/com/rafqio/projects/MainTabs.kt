@@ -11,7 +11,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.rafqio.projects.feature.profile.ProfileRoute
 import com.rafqio.projects.feature.tasks.TasksRoute
@@ -47,9 +46,17 @@ internal fun MainTabs(
     }
 }
 
+/** Drops what switching tabs saved aside, with the ViewModels that held it. */
+internal fun NavHostController.clearSavedTabs() {
+    clearBackStack<TasksRoute>()
+    clearBackStack<ProfileRoute>()
+}
+
 private fun NavHostController.openTab(route: Any) =
     navigate(route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        // Not the graph's start destination: that is login when the app was
+        // opened signed out, and popping to it would let tabs pile up.
+        popUpTo<TasksRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
     }

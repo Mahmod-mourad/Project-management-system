@@ -20,6 +20,10 @@ internal abstract class TasksDataModule {
     @Binds
     abstract fun repository(implementation: TaskRepositoryImpl): TaskRepository
 
+    @Binds
+    @IntoSet
+    abstract fun cleanup(implementation: TaskRepositoryImpl): SignedOutCleanup
+
     companion object {
         @Provides
         fun api(retrofit: Retrofit): TasksApi = retrofit.create(TasksApi::class.java)
@@ -37,9 +41,5 @@ internal abstract class TasksDataModule {
 
         @Provides
         fun cache(database: TaskDatabase): CachedTaskDao = database.tasks()
-
-        @Provides
-        @IntoSet
-        fun cleanup(cache: CachedTaskDao): SignedOutCleanup = SignedOutCleanup { cache.deleteAll() }
     }
 }

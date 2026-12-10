@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">My tasks</string>
+    <string name="tasks_search_label">Search my tasks</string>
+    <string name="tasks_loading">Loading…</string>
+    <string name="tasks_empty">No tasks are assigned to you.</string>
+    <string name="tasks_nothing_found">No task of yours matches that.</string>
+    <string name="tasks_load_more">Load more</string>
+    <string name="tasks_retry">Try again</string>
+    <string name="tasks_due">Due %1$s</string>
+    <string name="tasks_showing_saved">%1$s Showing the last saved list.</string>
+
+    <string name="tasks_status_todo">To do</string>
+    <string name="tasks_status_in_progress">In progress</string>
+    <string name="tasks_status_in_review">In review</string>
+    <string name="tasks_status_completed">Completed</string>
+    <string name="tasks_status_cancelled">Cancelled</string>
+    <string name="tasks_priority_low">Low priority</string>
+    <string name="tasks_priority_medium">Medium priority</string>
+    <string name="tasks_priority_high">High priority</string>
+    <string name="tasks_priority_urgent">Urgent</string>
+
+    <string name="tasks_error_offline">You\'re offline.</string>
+    <string name="tasks_error_timeout">The server took too long to answer.</string>
+    <string name="tasks_error_server_down">The server isn\'t answering right now.</string>
+    <string name="tasks_error_rate_limited">Too many tries. Wait a few minutes.</string>
+    <string name="tasks_error_forbidden">You don\'t have access to this. Your organisation\'s account may not be active.</string>
+    <string name="tasks_error_unexpected">Something went wrong.</string>
+</resources>

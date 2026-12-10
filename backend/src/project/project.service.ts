@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
+import { containsPattern } from "../common/search"
 import { assertInTenant } from "../common/tenant-references"
 import { SupabaseService } from "../supabase/supabase.service"
-import { CreateProjectDto, UpdateProjectDto } from "./dto/project.dto"
+import { CreateProjectDto, ProjectQueryDto, UpdateProjectDto } from "./dto/project.dto"
 
 @Injectable()
 export class ProjectService {
@@ -32,8 +33,8 @@ export class ProjectService {
     return data
   }
 
-  async findAll(tenantId: string) {
-    const { data, error } = await this.supabaseService.client
+  async findAll(tenantId: string, { status, q, limit, offset = 0 }: ProjectQueryDto = {}) {
+    let query = this.supabaseService.client
       .from("projects")
       .select(`
         *,
@@ -43,7 +44,15 @@ export class ProjectService {
         )
       `)
       .eq("tenant_id", tenantId)
-      .order("created_at", { ascending: false })
+
+    if (status) query = query.eq("status", status)
+    if (q) query = query.ilike("name", containsPattern(q))
+
+    // The id breaks ties, so no row is skipped or repeated between two pages.
+    let ordered = query.order("created_at", { ascending: false }).order("id")
+    if (limit) ordered = ordered.range(offset, offset + limit - 1)
+
+    const { data, error } = await ordered
 
     if (error) throw error
     return data

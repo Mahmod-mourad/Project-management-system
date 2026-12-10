@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Headers } from "@nestjs/common"
+import { Body, Controller, Get, Post, Patch, Param, Delete, UseGuards, Headers, Query } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { ProjectService } from "./project.service"
-import { CreateProjectDto, UpdateProjectDto } from "./dto/project.dto"
+import { CreateProjectDto, ProjectQueryDto, UpdateProjectDto } from "./dto/project.dto"
 import { TenantGuard } from "../common/guards/tenant.guard"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
 import { MANAGEMENT_ROLES, Roles } from "../common/decorators/roles.decorator"
@@ -24,8 +24,8 @@ export class ProjectController {
 
   @Get()
   @ApiOperation({ summary: 'Get all projects for tenant' })
-  findAll(@Headers('x-tenant-id') tenantId: string) {
-    return this.projectService.findAll(tenantId);
+  findAll(@Headers('x-tenant-id') tenantId: string, @Query() query: ProjectQueryDto) {
+    return this.projectService.findAll(tenantId, query);
   }
 
   @Get(":id")

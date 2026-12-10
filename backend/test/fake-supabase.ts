@@ -76,13 +76,16 @@ class Query implements PromiseLike<Result> {
   private matchers: ((row: Row) => boolean)[] = []
   private one = false
   private optional = false
+  private countOnly = false
+  private window?: [number, number]
 
   constructor(
     private db: FakeSupabase,
     private table: string,
   ) {}
 
-  select() {
+  select(_columns?: string, options?: { count?: "exact"; head?: boolean }) {
+    this.countOnly = options?.head ?? false
     return this
   }
 
@@ -114,6 +117,35 @@ class Query implements PromiseLike<Result> {
     return this
   }
 
+  neq(column: string, value: unknown) {
+    this.matchers.push((row) => row[column] !== value)
+    return this
+  }
+
+  /** Like SQL, a null column is never less than anything. */
+  lt(column: string, value: string) {
+    this.matchers.push((row) => typeof row[column] === "string" && (row[column] as string) < value)
+    return this
+  }
+
+  /** `%` and `_` are wildcards unless a backslash is in front of them. */
+  ilike(column: string, pattern: string) {
+    const source = pattern.replace(/\\(.)|(%)|(_)|([.*+?^${}()|[\]\\])/g, (_all, literal, any, one, special) => {
+      if (literal !== undefined) return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      if (any) return ".*"
+      if (one) return "."
+      return `\\${special}`
+    })
+    const matches = new RegExp(`^${source}$`, "i")
+    this.matchers.push((row) => matches.test(String(row[column] ?? "")))
+    return this
+  }
+
+  range(from: number, to: number) {
+    this.window = [from, to]
+    return this
+  }
+
   order() {
     return this
   }
@@ -140,6 +172,8 @@ class Query implements PromiseLike<Result> {
     const rows = (this.db.tables[this.table] ??= [])
     const matched = rows.filter((row) => this.matchers.every((matches) => matches(row)))
 
+    if (this.op === "select" && this.countOnly) return { data: null, error: null, count: matched.length }
+    if (this.op === "select" && this.window) return this.shape(matched.slice(this.window[0], this.window[1] + 1))
     if (this.op === "select") return this.shape(matched)
     // PostgREST changes nothing and returns no row for an update with no columns.
     if (this.op === "update" && Object.keys(this.values as Row).length === 0) return this.shape([])

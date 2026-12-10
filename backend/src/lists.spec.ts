@@ -45,6 +45,13 @@ describe("paged lists and the dashboard", () => {
         task(5, { tenant_id: THEIRS, due_date: "2000-01-01" }),
       ],
       project_members: [],
+      notifications: [
+        { id: id(200), tenant_id: OURS, user_id: ME, title: "First" },
+        { id: id(201), tenant_id: OURS, user_id: COLLEAGUE, title: "Not mine" },
+        { id: id(202), tenant_id: OURS, user_id: ME, title: "Second" },
+        { id: id(203), tenant_id: THEIRS, user_id: ME, title: "Other organisation" },
+        { id: id(204), tenant_id: OURS, user_id: ME, title: "Third" },
+      ],
     }
   }
 
@@ -113,6 +120,16 @@ describe("paged lists and the dashboard", () => {
       await get(`/tasks?${query}`).expect(400)
     },
   )
+
+  it("pages the caller's own notifications, and returns them all without a limit", async () => {
+    expect(await titles("/notifications")).toEqual(["First", "Second", "Third"])
+    expect(await titles("/notifications?limit=2")).toEqual(["First", "Second"])
+    expect(await titles("/notifications?limit=2&offset=2")).toEqual(["Third"])
+  })
+
+  it.each(["limit=0", "limit=101", "offset=-1", "q=x"])("refuses %s on notifications", async (query) => {
+    await get(`/notifications?${query}`).expect(400)
+  })
 
   it("summarises the tenant and the caller's own work", async () => {
     const { body } = await get("/dashboard/summary").expect(200)

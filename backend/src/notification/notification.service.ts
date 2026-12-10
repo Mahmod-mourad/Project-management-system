@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { SupabaseService } from "../supabase/supabase.service"
 import { NotificationGateway } from "./notification.gateway"
+import type { PageDto } from "../common/dto/page.dto"
 
 export interface Notification {
   id: string
@@ -36,13 +37,17 @@ export class NotificationService {
     return data
   }
 
-  async findAll(tenantId: string, userId: string) {
-    const { data, error } = await this.supabaseService.client
+  async findAll(tenantId: string, userId: string, { limit, offset = 0 }: PageDto = {}) {
+    const query = this.supabaseService.client
       .from("notifications")
       .select("*")
       .eq("tenant_id", tenantId)
       .eq("user_id", userId)
+      // The id breaks ties, so no row is skipped or repeated between two pages.
       .order("created_at", { ascending: false })
+      .order("id")
+
+    const { data, error } = await (limit ? query.range(offset, offset + limit - 1) : query)
 
     if (error) throw error
     return data

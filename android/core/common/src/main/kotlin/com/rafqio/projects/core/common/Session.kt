@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 data class Session(
     val token: String,
     val userId: String,
+    /** The organisation. Every call to a tenant route names it in a header. */
+    val tenantId: String,
     val role: String,
 ) {
     // Never the token: this ends up in logs and crash reports.
@@ -43,8 +45,16 @@ interface SessionRepository {
     suspend fun signIn(session: Session): Result<Unit, AppError>
 
     /** Ends the session in memory at once, even if the disk write fails. */
-
     suspend fun signOut()
+
+    /**
+     * Swaps [oldToken] for a newer one. Does nothing if [oldToken] is no longer
+     * the current token, so a late refresh can't bring back a session that ended.
+     */
+    suspend fun renew(
+        oldToken: String,
+        newToken: String,
+    )
 
     /**
      * The server rejected [token]. Signs out only if it is still the current

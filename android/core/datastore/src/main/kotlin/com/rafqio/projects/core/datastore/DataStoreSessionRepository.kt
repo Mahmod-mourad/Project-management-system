@@ -10,6 +10,7 @@ import com.rafqio.projects.core.common.Session
 import com.rafqio.projects.core.common.SessionRepository
 import com.rafqio.projects.core.common.SessionState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.ProviderException
@@ -54,6 +56,18 @@ internal class DataStoreSessionRepository(
 
     override suspend fun signOut() = lock.withLock { clear() }
 
+    override suspend fun renew(
+        oldToken: String,
+        newToken: String,
+    ) = lock.withLock {
+        val session = (current.value as? SessionState.SignedIn)?.session
+        if (session?.token == oldToken) {
+            val next = session.copy(token = newToken)
+            // A failed save keeps the old token, which still works until it expires.
+            if (seal(newToken)?.let { save(it, next) } == true) current.value = SessionState.SignedIn(next)
+        }
+    }
+
     override fun expire(token: String) {
         scope.launch {
             lock.withLock {
@@ -79,6 +93,7 @@ internal class DataStoreSessionRepository(
             store.edit {
                 it[TOKEN] = sealed
                 it[USER_ID] = session.userId
+                it[TENANT_ID] = session.tenantId
                 it[ROLE] = session.role
             }
             true
@@ -89,11 +104,13 @@ internal class DataStoreSessionRepository(
 
     // Memory first: from here on no request carries the token, whatever the
     // disk does. If the disk write fails, the next start may find the old
-    // token; the server answers it with a 401, which ends it again.
+    // token, and the server still accepts it until it expires: it does not
+    // revoke tokens yet.
     private suspend fun clear() {
         current.value = SessionState.SignedOut
         try {
-            store.edit { it.clear() }
+            // Signing out replaces the screen, which cancels whoever asked.
+            withContext(NonCancellable) { store.edit { it.clear() } }
         } catch (e: IOException) {
             log.warning("session clear failed: ${e::class.simpleName}")
         }
@@ -102,10 +119,10 @@ internal class DataStoreSessionRepository(
     // Any piece missing or unreadable means signed out, never half a session.
     private fun read(stored: Preferences): SessionState {
         val token = stored[TOKEN]?.let(::unseal)
-        val userId = stored[USER_ID]
-        val role = stored[ROLE]
-        return if (token != null && userId != null && role != null) {
-            SessionState.SignedIn(Session(token, userId, role))
+        val identity = listOfNotNull(stored[USER_ID], stored[TENANT_ID], stored[ROLE])
+        return if (token != null && identity.size == IDENTITY_VALUES) {
+            val (userId, tenantId, role) = identity
+            SessionState.SignedIn(Session(token, userId, tenantId, role))
         } else {
             SessionState.SignedOut
         }
@@ -141,6 +158,8 @@ internal class DataStoreSessionRepository(
         val TOKEN = stringPreferencesKey("token")
         val USER_ID = stringPreferencesKey("user_id")
         val ROLE = stringPreferencesKey("role")
+        val TENANT_ID = stringPreferencesKey("tenant_id")
+        private const val IDENTITY_VALUES = 3
         private val log = Logger.getLogger("session")
     }
 }

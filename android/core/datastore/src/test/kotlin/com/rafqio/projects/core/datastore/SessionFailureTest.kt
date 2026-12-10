@@ -23,7 +23,7 @@ class SessionFailureTest {
     @TempDir
     lateinit var dir: File
 
-    private val session = Session(token = "jwt-1", userId = "u1", role = "member")
+    private val session = Session(token = "jwt-1", userId = "u1", tenantId = "t1", role = "member")
 
     @Test
     fun `a disk that can't be read at start means signed out, not stuck loading`() =

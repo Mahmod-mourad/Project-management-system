@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_title">Update needed</string>
+    <string name="startup_update_message">This version of the app is too old to keep working. Install the latest one to continue.</string>
+    <string name="startup_update_button">Update</string>
+</resources>

@@ -7,23 +7,24 @@ returns and never decides a permission or a calculation on its own.
 Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes), Phase 1
 (foundation), Phase 2 (sign in, profile, account) and Phase 3 (lists, project detail, dashboard,
 offline copies), Phase 4 (create and edit tasks and projects) and Phase 5 (notifications; push stays
-after launch, D6) are merged. Phase 6 is partly done on `feat/android-release`: the R8 release
-build was run on an emulator (every flow, process death, change password, delete account), cold start
+after launch, D6) are merged, as is the part of Phase 6 that needs no server: the R8 release build
+was run on an emulator (every flow, process death, change password, delete account), cold start
 about 0.3 s there, a launcher icon of its own, clearer secondary buttons, touch targets and labels
-checked on every screen.
+checked on every screen. Phase 7's preparation is on `feat/android-store`: release signing from the
+owner's key, the privacy policy link in the app, and the store texts and images in
+[docs/store/](store/release.md).
 
-Phase 6 still needs, and only the owner can give:
+Phases 6 and 7 still need, and only the owner can give:
 
 - The API deployed on HTTPS (D7), with everything on `main`. The release run above used a temporary
   local build pointed at an `http` API; it has never talked to an HTTPS server.
 - A run on a real phone, including TalkBack, which the emulator image does not have.
+- The upload key, and a Google Play developer account (D9).
+- The legal name, contact email, hosting region and retention period in the privacy policy, a check
+  of its text, and a public address for it.
 - A logo, if there is one. The icon is a placeholder checklist (the web's `icon.svg` is the v0 logo).
 
-The release check (2026-12-10) says not ready to ship: besides the list above, nothing signs the
-release yet and the app links to no privacy policy (both Phase 7, they need the owner's key and
-URL). A store bundle is built with
-`./gradlew :app:bundleRelease -Pprojects.apiBaseUrl=https://host/api/v1/` and refuses to build
-without that URL.
+How to build and submit: [docs/store/release.md](store/release.md).
 
 Paging 3 is not used: its types would leak into the plain-Kotlin domain layer, so lists load the
 next page with `limit` and `offset`.
@@ -38,6 +39,8 @@ Still open:
 - `POST /auth/delete-account` removes the profile before the sign-in, so a failure in between leaves
   a sign-in nobody can remove. A database error while checking a token answers 401, which signs the
   user out.
+- `avatar_url` accepts any text and the web loads it as an image, so a member can point it at their
+  own server and see the IP address of whoever opens the users page. Needs a backend change.
 - `GET /users` gives every signed-in member the email, phone, department and role of all colleagues.
   The app's pickers only need id and name. Needs a decision, then a backend change of its own.
 - Any member can create a task assigned to a colleague, so can write the text of that colleague's

@@ -73,7 +73,8 @@ export class UserService {
       .eq("id", id)
       .single()
 
-    if (error) throw new NotFoundException("User not found")
+    // A missing row becomes 404 in the exception filter; a real failure stays one.
+    if (error) throw error
     return data
   }
 

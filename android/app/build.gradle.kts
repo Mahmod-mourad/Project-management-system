@@ -1,6 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.projects.android.application)
 }
+
+/*
+ * The upload key stays with the owner. This file names it (storeFile,
+ * storePassword, keyAlias, keyPassword), is ignored by git, and without it a
+ * release is built unsigned. How to make the key: docs/store/release.md.
+ */
+val signingFile =
+    rootProject.file(providers.gradleProperty("projects.keystoreProperties").getOrElse("keystore.properties"))
 
 android {
     namespace = "com.rafqio.projects"
@@ -9,6 +19,23 @@ android {
         applicationId = "com.rafqio.projects"
         versionCode = 1
         versionName = "0.1.0"
+        // Where the privacy policy is published; the profile screen links to it.
+        val privacyUrl = providers.gradleProperty("projects.privacyUrl").getOrElse("")
+        require(privacyUrl.isEmpty() || Regex("""https://[A-Za-z0-9._~/-]+""").matches(privacyUrl)) {
+            "projects.privacyUrl must be a plain https address, got: $privacyUrl"
+        }
+        buildConfigField("String", "PRIVACY_URL", "\"$privacyUrl\"")
+    }
+
+    if (signingFile.exists()) {
+        val key = Properties().apply { signingFile.inputStream().use(::load) }
+        signingConfigs.create("upload") {
+            storeFile = file(key.getProperty("storeFile"))
+            storePassword = key.getProperty("storePassword")
+            keyAlias = key.getProperty("keyAlias")
+            keyPassword = key.getProperty("keyPassword")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("upload")
     }
 
     // The emulator reaches the host's localhost at 10.0.2.2. The prod URL is
@@ -32,10 +59,13 @@ android {
 // assembleRelease still builds without a URL, which is how CI checks R8.
 tasks.matching { it.name == "bundleRelease" }.configureEach {
     val url = providers.gradleProperty("projects.apiBaseUrl").orElse("")
+    val privacyUrl = providers.gradleProperty("projects.privacyUrl").orElse("")
     doFirst {
         require(url.get().endsWith("/api/v1/")) {
             "A store bundle needs -Pprojects.apiBaseUrl=https://host/api/v1/"
         }
+        // Google Play wants the policy inside the app as well as on the listing.
+        require(privacyUrl.get().isNotEmpty()) { "A store bundle needs -Pprojects.privacyUrl=https://..." }
     }
 }
 

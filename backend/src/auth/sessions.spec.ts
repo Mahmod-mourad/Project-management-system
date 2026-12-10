@@ -4,6 +4,7 @@ import request from "supertest"
 
 import { id, startApp } from "../../test/app"
 import { FakeSupabase } from "../../test/fake-supabase"
+import { AuthService } from "./auth.service"
 
 const TENANT = id(1)
 const MEMBER = id(12)
@@ -83,6 +84,16 @@ describe("ending sessions", () => {
     await post(token, "/auth/change-password", { current_password: "nope", new_password: "a-new-password" }).expect(400)
 
     await whoAmI(token).expect(200)
+  })
+
+  // A sign-out can land between the guard's check and the signing.
+  it("does not carry a session past a sign-out that happens during a refresh", async () => {
+    const checked = { ...db.tables.profiles[0] } as { id: string; tenant_id: string }
+    db.tables.profiles[0].token_version = 1
+
+    const { access_token } = await app.get(AuthService).refreshToken(checked)
+
+    await whoAmI(access_token).expect(401)
   })
 
   // A 401 would sign the user out because the database blinked.

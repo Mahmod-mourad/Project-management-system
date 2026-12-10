@@ -3,6 +3,15 @@ import { JwtService } from "@nestjs/jwt"
 import { SupabaseService } from "../supabase/supabase.service"
 import { LoginDto } from "./dto/auth.dto"
 
+/** The columns of a profile row that signing a token needs. */
+export interface SessionProfile {
+  id: string
+  tenant_id: string
+  email?: string
+  token_version?: number
+  is_platform_admin?: boolean
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -92,14 +101,17 @@ export class AuthService {
     return this.sign({ ...profile, token_version })
   }
 
-  async refreshToken(userId: string) {
-    const profile = await this.validateUser(userId)
+  /**
+   * Takes the profile the guard checked, not a fresh read: a sign-out arriving in
+   * between then leaves the new token as dead as the old one.
+   */
+  async refreshToken(profile: SessionProfile) {
     await this.assertTenantActive(profile)
 
     return { access_token: this.sign(profile) }
   }
 
-  private sign(profile: { id: string; email?: string; tenant_id: string; token_version?: number }): string {
+  private sign(profile: SessionProfile): string {
     const { id: sub, email, tenant_id, token_version } = profile
 
     return this.jwtService.sign({ sub, email, tenant_id, ver: token_version ?? 0 })

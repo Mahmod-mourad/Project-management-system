@@ -2,6 +2,8 @@
 -- checks this when someone deletes their own account, but a role change, a
 -- removal, or two requests at the same moment get past a check made in the API.
 
+-- SECURITY DEFINER and the search path: the sign-in service deletes accounts as
+-- its own role, without public on the path.
 CREATE OR REPLACE FUNCTION keep_one_administrator()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -20,7 +22,7 @@ BEGIN
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 DROP TRIGGER IF EXISTS profiles_keep_one_administrator ON profiles;
 CREATE TRIGGER profiles_keep_one_administrator BEFORE UPDATE OF role OR DELETE ON profiles

@@ -42,8 +42,9 @@ export class TenantService {
     return data
   }
 
+  /** The database removes the tenant and its people's sign-ins together (scripts/07). */
   async remove(id: string) {
-    const { error } = await this.supabaseService.client.from("tenants").delete().eq("id", id)
+    const { error } = await this.supabaseService.client.rpc("delete_tenant", { target: id })
 
     if (error) throw error
     return { message: "Tenant deleted successfully" }

@@ -105,6 +105,14 @@ describe("who sees a colleague's contact details", () => {
       expect(find(db.tables.profiles, COLLEAGUE)).toBeUndefined()
     })
 
+    it("cannot remove a platform administrator, whom only the database can replace", async () => {
+      find(db.tables.profiles, COLLEAGUE).is_platform_admin = true
+
+      await remove(COLLEAGUE).expect(409)
+
+      expect(db.authCalls).toEqual([])
+    })
+
     it("cannot reach a user of another organisation", async () => {
       db.tables.profiles.push({ id: id(99), tenant_id: id(2), role: "member" })
 

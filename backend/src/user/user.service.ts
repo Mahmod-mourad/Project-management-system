@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common"
 import { SupabaseService } from "../supabase/supabase.service"
 import { CreateUserDto, TenantRole, UpdateUserDto } from "./dto/user.dto"
 
@@ -96,12 +96,14 @@ export class UserService {
     // theirs to delete.
     const { data: found, error } = await this.supabaseService.client
       .from("profiles")
-      .select("id")
+      .select("id, is_platform_admin")
       .eq("tenant_id", tenantId)
       .eq("id", id)
 
     if (error) throw error
     if (!found || found.length === 0) throw new NotFoundException("User not found")
+    // Only the database can make another one.
+    if (found[0].is_platform_admin) throw new ConflictException("A platform administrator cannot be removed")
 
     // The profile goes with the sign-in (ON DELETE CASCADE): both or neither.
     const { error: authError } = await this.supabaseService.client.auth.admin.deleteUser(id)

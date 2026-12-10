@@ -24,4 +24,15 @@ EXCEPTION WHEN check_violation THEN
 END
 $$;
 
+-- Removing a tenant takes its sign-ins with it, last administrator included.
+SET LOCAL search_path = public;
+SELECT delete_tenant('aaaaaaaa-0000-4000-a000-000000000009');
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM auth.users WHERE id::text LIKE 'aaaaaaaa-%') THEN
+    RAISE 'a sign-in outlived its tenant';
+  END IF;
+END
+$$;
+
 ROLLBACK;

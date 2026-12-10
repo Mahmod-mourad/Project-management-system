@@ -38,6 +38,8 @@ Still open:
   no way to end just one.
 - Members see only their own email and phone; administrators and managers see everyone's.
   Profile pictures cannot be set until there is somewhere trusted to keep them.
+- A member can change their own profile email to any unused address, and learn from the refusal
+  that a colleague has one. The web's profile form sends it, so closing this changes the web too.
 - Any member can create a task assigned to a colleague, so can write the text of that colleague's
   notifications, as often as they like. A notification socket already open stays open after its
   session ends (it sends nothing today).

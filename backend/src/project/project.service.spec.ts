@@ -12,12 +12,13 @@ describe("ProjectService team membership", () => {
   const single = jest.fn()
   const insertProject = jest.fn(() => ({ select: () => ({ single }) }))
   const insertMembers = jest.fn().mockResolvedValue({ error: null })
-  const deleteMembers = jest.fn(() => ({ eq: jest.fn().mockResolvedValue({ error: null }) }))
+  const deleteMembers = jest.fn()
+  const currentTeam = jest.fn(() => ({ eq: jest.fn().mockResolvedValue({ data: [], error: null }) }))
   const profileLookup = jest.fn()
 
   const from = jest.fn((table: string) => {
     if (table === "projects") return { insert: insertProject }
-    if (table === "project_members") return { insert: insertMembers, delete: deleteMembers }
+    if (table === "project_members") return { insert: insertMembers, delete: deleteMembers, select: currentTeam }
     if (table === "profiles") {
       return { select: () => ({ eq: () => ({ in: profileLookup }) }) }
     }

@@ -62,6 +62,9 @@ export class TenantService {
       this.supabaseService.client.from("tasks").select("id", { count: "exact" }).eq("tenant_id", tenantId),
     ])
 
+    const failed = users.error ?? projects.error ?? tasks.error
+    if (failed) throw failed
+
     return {
       users: users.count || 0,
       projects: projects.count || 0,

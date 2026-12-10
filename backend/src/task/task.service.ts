@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
+import { assertInTenant } from "../common/tenant-references"
 import { SupabaseService } from "../supabase/supabase.service"
 import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto"
 
@@ -7,6 +8,8 @@ export class TaskService {
   constructor(private supabaseService: SupabaseService) {}
 
   async create(tenantId: string, createTaskDto: CreateTaskDto) {
+    await this.assertReferences(tenantId, createTaskDto)
+
     const { data, error } = await this.supabaseService.client
       .from("tasks")
       .insert({ ...createTaskDto, tenant_id: tenantId })
@@ -54,6 +57,8 @@ export class TaskService {
   }
 
   async update(tenantId: string, id: string, updateTaskDto: UpdateTaskDto) {
+    await this.assertReferences(tenantId, updateTaskDto)
+
     const { data, error } = await this.supabaseService.client
       .from("tasks")
       .update(updateTaskDto)
@@ -84,5 +89,11 @@ export class TaskService {
     }, {})
 
     return statusCounts
+  }
+
+  private async assertReferences(tenantId: string, task: UpdateTaskDto) {
+    const { client } = this.supabaseService
+    await assertInTenant(client, tenantId, "projects", "project_id", task.project_id)
+    await assertInTenant(client, tenantId, "profiles", "assignee_id", task.assignee_id)
   }
 }

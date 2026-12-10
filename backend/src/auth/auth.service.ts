@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common"
+import { ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common"
 import { JwtService } from "@nestjs/jwt"
 import { SupabaseService } from "../supabase/supabase.service"
 import { LoginDto } from "./dto/auth.dto"
@@ -35,6 +35,8 @@ export class AuthService {
     if (profileError) {
       throw new UnauthorizedException("User profile not found")
     }
+
+    await this.assertTenantActive(profile)
 
     // Generate JWT token
     const payload = {
@@ -75,6 +77,7 @@ export class AuthService {
 
   async refreshToken(userId: string) {
     const profile = await this.validateUser(userId)
+    await this.assertTenantActive(profile)
 
     const payload = {
       sub: profile.id,
@@ -84,6 +87,27 @@ export class AuthService {
 
     return {
       access_token: this.jwtService.sign(payload),
+    }
+  }
+
+  /**
+   * Without this, sign-in succeeded for a suspended tenant and every request
+   * after it was refused, so the user bounced back to the sign-in screen with no
+   * explanation. A platform administrator is let in, because reactivating the
+   * tenant may be what they came to do.
+   */
+  private async assertTenantActive(profile: { tenant_id: string; is_platform_admin?: boolean }) {
+    if (profile.is_platform_admin) return
+
+    const { data: tenant, error } = await this.supabaseService.client
+      .from("tenants")
+      .select("status")
+      .eq("id", profile.tenant_id)
+      .single()
+
+    if (error) throw error
+    if (tenant.status !== "active") {
+      throw new ForbiddenException(`Your organisation's account is ${tenant.status}. Contact your administrator.`)
     }
   }
 

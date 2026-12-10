@@ -1,0 +1,154 @@
+/**
+ * An in-memory stand-in for the parts of supabase-js the API uses.
+ *
+ * It exists so the HTTP tests can run the real guards, pipes, services and
+ * filters. Filters on embedded tables ("tasks.tenant_id") are recorded but not
+ * applied, because it does not do joins.
+ */
+
+export type Row = Record<string, unknown>
+export type DbError = { code: string; message: string }
+
+type Result = { data: unknown; error: DbError | null; count?: number }
+
+const NO_ROWS: DbError = { code: "PGRST116", message: "no rows returned" }
+
+export class FakeSupabase {
+  tables: Record<string, Row[]> = {}
+  writes: { table: string; op: string; values?: unknown }[] = []
+  filters: { table: string; column: string; value: unknown }[] = []
+  private failures = new Map<string, DbError>()
+  private nextId = 1
+
+  passwordAccepted: (email: string) => string | null = () => null
+
+  /** The next write to this table fails with this error. */
+  failNextWrite(table: string, error: DbError) {
+    this.failures.set(table, error)
+  }
+
+  takeFailure(table: string): DbError | undefined {
+    const error = this.failures.get(table)
+    this.failures.delete(table)
+    return error
+  }
+
+  newId(): string {
+    return `99999999-0000-4000-a000-${String(this.nextId++).padStart(12, "0")}`
+  }
+
+  readonly client = {
+    from: (table: string) => new Query(this, table),
+    auth: { admin: { signOut: async () => ({ error: null }) } },
+  }
+
+  createAuthClient() {
+    return {
+      auth: {
+        signInWithPassword: async ({ email }: { email: string }) => {
+          const id = this.passwordAccepted(email)
+          return id
+            ? { data: { user: { id, email } }, error: null }
+            : { data: {}, error: { message: "Invalid login credentials" } }
+        },
+      },
+    }
+  }
+}
+
+class Query implements PromiseLike<Result> {
+  private op: "select" | "insert" | "update" | "delete" = "select"
+  private values: unknown
+  private matchers: ((row: Row) => boolean)[] = []
+  private one = false
+  private optional = false
+
+  constructor(
+    private db: FakeSupabase,
+    private table: string,
+  ) {}
+
+  select() {
+    return this
+  }
+
+  insert(values: Row | Row[]) {
+    this.op = "insert"
+    this.values = values
+    return this
+  }
+
+  update(values: Row) {
+    this.op = "update"
+    this.values = values
+    return this
+  }
+
+  delete() {
+    this.op = "delete"
+    return this
+  }
+
+  eq(column: string, value: unknown) {
+    this.db.filters.push({ table: this.table, column, value })
+    if (!column.includes(".")) this.matchers.push((row) => row[column] === value)
+    return this
+  }
+
+  in(column: string, values: unknown[]) {
+    this.matchers.push((row) => values.includes(row[column]))
+    return this
+  }
+
+  order() {
+    return this
+  }
+
+  single() {
+    this.one = true
+    return this
+  }
+
+  maybeSingle() {
+    this.one = true
+    this.optional = true
+    return this
+  }
+
+  then<A = Result, B = never>(
+    resolve?: ((value: Result) => A | PromiseLike<A>) | null,
+    reject?: ((reason: unknown) => B | PromiseLike<B>) | null,
+  ): PromiseLike<A | B> {
+    return Promise.resolve(this.run()).then(resolve, reject)
+  }
+
+  private run(): Result {
+    const rows = (this.db.tables[this.table] ??= [])
+    const matched = rows.filter((row) => this.matchers.every((matches) => matches(row)))
+
+    if (this.op === "select") return this.shape(matched)
+    // PostgREST changes nothing and returns no row for an update with no columns.
+    if (this.op === "update" && Object.keys(this.values as Row).length === 0) return this.shape([])
+
+    const failure = this.db.takeFailure(this.table)
+    if (failure) return { data: null, error: failure }
+    this.db.writes.push({ table: this.table, op: this.op, values: this.values })
+
+    if (this.op === "insert") {
+      const added = ([] as Row[]).concat(this.values as Row[]).map((row) => ({ id: this.db.newId(), ...row }))
+      rows.push(...added)
+      return this.shape(added)
+    }
+
+    if (this.op === "update") matched.forEach((row) => Object.assign(row, this.values))
+    if (this.op === "delete") this.db.tables[this.table] = rows.filter((row) => !matched.includes(row))
+    return this.shape(matched)
+  }
+
+  private shape(matched: Row[]): Result {
+    if (!this.one) return { data: matched, error: null, count: matched.length }
+    if (matched.length === 1) return { data: matched[0], error: null }
+    // Like the real client, maybeSingle treats "no row" as an answer.
+    return { data: null, error: this.optional && matched.length === 0 ? null : NO_ROWS }
+  }
+}

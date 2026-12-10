@@ -124,7 +124,7 @@ A hosted Supabase project works the same way; take the URL and service role key 
 
 ### 2. The schema
 
-`scripts/` holds four SQL files, applied in order:
+`scripts/` holds five SQL files, applied in order:
 
 ```bash
 export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres

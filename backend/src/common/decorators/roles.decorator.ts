@@ -2,6 +2,9 @@ import { SetMetadata } from "@nestjs/common"
 
 export const ROLES_KEY = "roles"
 
+/** Who may manage projects and delete tasks. The web mirrors this in lib/permissions.ts. */
+export const MANAGEMENT_ROLES = ["admin", "manager"] as const
+
 /**
  * Restricts a handler to the listed tenant roles.
  *

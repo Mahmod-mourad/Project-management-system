@@ -42,7 +42,8 @@ export class TenantGuard implements CanActivate {
       .single()
 
     if (!tenant) {
-      throw new UnauthorizedException("Invalid tenant")
+      // 403, not 401: the token is fine, and the web app signs out on any 401.
+      throw new ForbiddenException("Your organisation's account is not active")
     }
 
     request.tenant = tenant

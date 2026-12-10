@@ -11,7 +11,8 @@ describe("AuthService", () => {
   const single = jest.fn()
   const eq = jest.fn(() => ({ single }))
   const select = jest.fn(() => ({ single, eq }))
-  const from = jest.fn(() => ({ select }))
+  const activeTenant = { eq: () => ({ single: async () => ({ data: { status: "active" }, error: null }) }) }
+  const from = jest.fn((table: string) => (table === "tenants" ? { select: () => activeTenant } : { select }))
 
   // createAuthClient returns a separate client on purpose: signInWithPassword
   // stores a session on whichever client it is called on, and the shared one

@@ -5,4 +5,6 @@ internal class ProjectsActions(
     val onRefresh: () -> Unit = {},
     val onLoadMore: () -> Unit = {},
     val onOpen: (String) -> Unit = {},
+    /** Null when this person's role doesn't create projects. */
+    val onNew: (() -> Unit)? = null,
 )

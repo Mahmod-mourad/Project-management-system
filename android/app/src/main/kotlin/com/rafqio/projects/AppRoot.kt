@@ -27,7 +27,8 @@ import com.rafqio.projects.feature.dashboard.dashboardScreen
 import com.rafqio.projects.feature.profile.profileScreens
 import com.rafqio.projects.feature.projects.projectsScreens
 import com.rafqio.projects.feature.tasks.TasksRoute
-import com.rafqio.projects.feature.tasks.tasksScreen
+import com.rafqio.projects.feature.tasks.openTask
+import com.rafqio.projects.feature.tasks.tasksScreens
 import kotlinx.coroutines.flow.first
 
 /**
@@ -63,8 +64,8 @@ private fun AppNavHost(signedIn: Boolean) {
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
             logInScreen()
-            tasksScreen()
-            projectsScreens(navController)
+            tasksScreens(navController)
+            projectsScreens(navController, onOpenTask = navController::openTask)
             dashboardScreen()
             profileScreens(navController)
         }

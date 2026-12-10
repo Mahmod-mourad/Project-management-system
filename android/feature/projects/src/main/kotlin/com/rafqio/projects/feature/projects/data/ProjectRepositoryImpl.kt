@@ -3,7 +3,9 @@ package com.rafqio.projects.feature.projects.data
 import com.rafqio.projects.core.common.AppError
 import com.rafqio.projects.core.common.Result
 import com.rafqio.projects.core.common.andThen
+import com.rafqio.projects.core.common.fetchRows
 import com.rafqio.projects.core.common.map
+import com.rafqio.projects.core.common.wholePages
 import com.rafqio.projects.core.database.SavedDocuments
 import com.rafqio.projects.core.network.apiCall
 import com.rafqio.projects.feature.projects.domain.PROJECTS_PAGE_SIZE
@@ -39,14 +41,15 @@ internal class ProjectRepositoryImpl
 
         override suspend fun refresh(userId: String): Result<Unit, AppError> =
             writingList.withLock {
-                apiCall { api.projects(PROJECTS_PAGE_SIZE, offset = 0) }
-                    .map { save(userId, SavedList(it, hasMore = it.size == PROJECTS_PAGE_SIZE)) }
+                val wanted = wholePages(savedList(userId)?.projects?.size ?: 0, PROJECTS_PAGE_SIZE)
+                fetchRows(wanted) { limit, offset -> apiCall { api.projects(limit, offset) } }
+                    // Something added between two requests shifts a row into both.
+                    .map { save(userId, SavedList(it.rows.distinctBy { row -> row.id }, it.hasMore)) }
             }
 
         override suspend fun loadMore(userId: String): Result<Unit, AppError> =
             writingList.withLock {
-                val kept = documents.observe(userId, LIST).first()?.let { decodeSaved<SavedList>(it) }
-                val soFar = kept?.projects.orEmpty()
+                val soFar = savedList(userId)?.projects.orEmpty()
                 apiCall { api.projects(PROJECTS_PAGE_SIZE, offset = soFar.size) }.map { page ->
                     val all = (soFar + page).distinctBy { it.id }
                     save(userId, SavedList(all, hasMore = page.size == PROJECTS_PAGE_SIZE))
@@ -77,6 +80,9 @@ internal class ProjectRepositoryImpl
             if (result == Result.Failure(AppError.NotFound)) documents.remove(userId, detailName(projectId))
             return result.map { documents.save(userId, detailName(projectId), Json.encodeToString(it)) }
         }
+
+        private suspend fun savedList(userId: String): SavedList? =
+            documents.observe(userId, LIST).first()?.let { decodeSaved<SavedList>(it) }
 
         private suspend fun save(
             userId: String,

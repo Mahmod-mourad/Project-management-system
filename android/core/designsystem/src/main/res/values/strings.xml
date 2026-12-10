@@ -13,4 +13,8 @@
     <string name="design_error_forbidden">You don\'t have access to this. Your organisation\'s account may not be active.</string>
     <string name="design_error_not_found">This no longer exists.</string>
     <string name="design_error_unexpected">Something went wrong.</string>
+    <string name="design_no_date">not set</string>
+    <string name="design_clear_date">Clear</string>
+    <string name="design_ok">OK</string>
+    <string name="design_cancel">Cancel</string>
 </resources>

@@ -56,6 +56,12 @@ internal class MyTasksViewModel
             }
         }
 
+        /** Coming back to the screen: a task may have changed, in the list or in the search. */
+        fun onResume() {
+            refresh()
+            if (mutableState.value.search.isNotBlank()) search(pause = false)
+        }
+
         private fun typed(text: String) {
             mutableState.update { it.copy(search = text) }
             if (text.isBlank()) {

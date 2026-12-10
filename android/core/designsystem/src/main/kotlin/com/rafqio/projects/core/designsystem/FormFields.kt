@@ -33,6 +33,7 @@ fun FormTextField(
     modifier: Modifier = Modifier,
     keyboard: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
     autofill: ContentType? = null,
+    lines: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
 ) {
     val field = rememberFieldFollowing(value, onChange)
     OutlinedTextField(
@@ -41,7 +42,7 @@ fun FormTextField(
         isError = problem != null,
         supportingText = problem?.let { { Text(it) } },
         enabled = enabled,
-        lineLimits = TextFieldLineLimits.SingleLine,
+        lineLimits = lines,
         keyboardOptions = keyboard,
         modifier = modifier.fillMaxWidth().semantics { if (autofill != null) contentType = autofill },
     )

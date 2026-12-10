@@ -13,10 +13,13 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.rafqio.projects.core.common.AppError
 import com.rafqio.projects.core.common.CachedState
 import com.rafqio.projects.core.designsystem.ProjectsTheme
+import com.rafqio.projects.feature.projects.domain.Person
 import com.rafqio.projects.feature.projects.domain.ProjectDetail
+import com.rafqio.projects.feature.projects.domain.ProjectDraft
 import com.rafqio.projects.feature.projects.domain.ProjectList
 import com.rafqio.projects.feature.projects.domain.ProjectStatus
 import com.rafqio.projects.feature.projects.domain.ProjectTask
+import com.rafqio.projects.feature.projects.presentation.ProjectFormUiState
 import com.rafqio.projects.feature.projects.presentation.ProjectsUiState
 import com.rafqio.projects.feature.projects.project
 import org.junit.Rule
@@ -95,6 +98,17 @@ internal class ProjectsScreenshotTest(
         @Composable
         private fun Detail(state: CachedState<ProjectDetail>) = ProjectDetailContent(state, onRefresh = {}, onBack = {})
 
+        @Composable
+        private fun Form() =
+            ProjectFormContent(
+                ProjectFormUiState(
+                    isNew = false,
+                    draft = ProjectDraft(name = "Website relaunch", memberIds = setOf("a")),
+                    people = listOf(Person("a", "Sara Ahmed"), Person("b", "Omar Khaled")),
+                ),
+                ProjectFormActions(),
+            )
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun shots(): List<Array<Any>> =
@@ -103,6 +117,9 @@ internal class ProjectsScreenshotTest(
                 Shot("list_dark", "Load more", dark = true) { Projects(list) },
                 Shot("list_font200", "Website relaunch", fontScale = 2f) { Projects(list) },
                 Shot("empty_light", "Your organisation has no projects yet.") { Projects(empty) },
+                Shot("form_light", "Save project") { Form() },
+                Shot("form_dark", "Save project", dark = true) { Form() },
+                Shot("form_font200", "Edit project", fontScale = 2f) { Form() },
                 Shot("detail_light", "Pick the colours") { Detail(detail) },
                 Shot("detail_dark", "Pick the colours", dark = true) { Detail(detail) },
                 Shot("detail_font200", "Website relaunch", fontScale = 2f) { Detail(detail) },

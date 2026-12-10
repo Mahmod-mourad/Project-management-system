@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -32,11 +33,19 @@ import com.rafqio.projects.feature.projects.presentation.ProjectsViewModel
 @Composable
 internal fun ProjectsScreen(
     onOpen: (String) -> Unit,
+    onNew: () -> Unit,
     viewModel: ProjectsViewModel = hiltViewModel(),
 ) {
     val list by viewModel.list.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val actions = ProjectsActions(viewModel::onSearch, viewModel::onRefresh, viewModel::onLoadMore, onOpen)
+    val actions =
+        ProjectsActions(
+            viewModel::onSearch,
+            viewModel::onRefresh,
+            viewModel::onLoadMore,
+            onOpen,
+            onNew.takeIf { viewModel.canManage },
+        )
     LifecycleResumeEffect(viewModel) {
         viewModel.onResume()
         onPauseOrDispose {}
@@ -54,6 +63,13 @@ internal fun ProjectsContent(
     refreshing = (state.found ?: list).let { it.refreshing && it.data != null },
     onRefresh = actions.onRefresh,
 ) {
+    actions.onNew?.let { onNew ->
+        item {
+            Button(onClick = onNew, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.projects_new_title))
+            }
+        }
+    }
     item {
         FormTextField(
             value = state.search,

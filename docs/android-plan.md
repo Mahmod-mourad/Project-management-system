@@ -5,10 +5,10 @@ management system. The NestJS API stays the only backend. The app shows what the
 returns and never decides a permission or a calculation on its own.
 
 Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes), Phase 1
-(foundation), Phase 2 (sign in, profile, account) and the first part of Phase 3 (API paging and
-search, My tasks with an offline copy) are merged. The rest of Phase 3 (projects, project detail,
-dashboard, offline copies of each) is on `feat/android-projects`. The app has run on an emulator
-against the local API.
+(foundation), Phase 2 (sign in, profile, account) and Phase 3 (lists, project detail, dashboard,
+offline copies) are merged. Phase 4 (create and edit tasks and projects) is built on
+`feat/android-writes` and not merged yet. The API change it needs (PR #13) is merged and must be
+deployed before this app version ships, or every new task and project is refused.
 
 Paging 3 is not used: its types would leak into the plain-Kotlin domain layer, so lists load the
 next page with `limit` and `offset`.
@@ -16,13 +16,19 @@ next page with `limit` and `offset`.
 Still open:
 
 - Not run on a real phone. Change password and account deletion not tried on the emulator.
-- `GET /projects/:id` answered 404 on any database error, which made the app drop its saved copy.
-  The fix is on `fix/api-project-read-errors` and should ship before the app.
+- From sections 3 and 4, in no phase yet: an all-tasks view with status tabs, avatars, an offline
+  copy of the profile screen, and paging for `/notifications` (Phase 5).
 - The API does not revoke tokens: signing out or changing the password leaves issued tokens valid,
   and `POST /auth/refresh` keeps extending them. Needs a backend change of its own.
 - `POST /auth/delete-account` removes the profile before the sign-in, so a failure in between leaves
   a sign-in nobody can remove. A database error while checking a token answers 401, which signs the
   user out.
+- `GET /users` gives every signed-in member the email, phone, department and role of all colleagues.
+  The app's pickers only need id and name. Needs a decision, then a backend change of its own.
+- Forms, lower priority: if a save reaches the server but its answer is lost, and the field is then
+  put back before retrying, the retry does not send it. A team saved from the app replaces the whole
+  team, including people someone else added while the form was open. A description over 20,000
+  characters is not kept if Android kills the app mid-edit.
 - App, lower priority: no retry for the organisation card alone, Keystore work on the main thread,
   no `FLAG_SECURE` decision. Search returns the first 30 matches only and does not survive process
   death. TalkBack is not told when search results or an error appear. Saved text can stay in the

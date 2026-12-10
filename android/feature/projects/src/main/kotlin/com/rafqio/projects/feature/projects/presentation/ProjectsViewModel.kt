@@ -8,6 +8,7 @@ import com.rafqio.projects.core.common.CachedState
 import com.rafqio.projects.core.common.Result
 import com.rafqio.projects.feature.projects.domain.ProjectList
 import com.rafqio.projects.feature.projects.domain.ProjectSummary
+import com.rafqio.projects.feature.projects.usecase.CanManageProjectsUseCase
 import com.rafqio.projects.feature.projects.usecase.LoadMoreProjectsUseCase
 import com.rafqio.projects.feature.projects.usecase.ObserveProjectsUseCase
 import com.rafqio.projects.feature.projects.usecase.RefreshProjectsUseCase
@@ -41,7 +42,10 @@ internal class ProjectsViewModel
         refresh: RefreshProjectsUseCase,
         private val loadMoreProjects: LoadMoreProjectsUseCase,
         private val searchProjects: SearchProjectsUseCase,
+        canManageProjects: CanManageProjectsUseCase,
     ) : ViewModel() {
+        val canManage: Boolean = canManageProjects()
+
         private val loader = CachedLoader(viewModelScope, observe()) { refresh() }
         val list: StateFlow<CachedState<ProjectList>> = loader.state
 

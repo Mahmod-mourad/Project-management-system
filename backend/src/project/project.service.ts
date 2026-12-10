@@ -73,13 +73,10 @@ export class ProjectService {
     const { team_member_ids, ...projectColumns } = updateProjectDto
     await this.assertManager(tenantId, projectColumns.manager_id)
 
-    const { data, error } = await this.supabaseService.client
-      .from("projects")
-      .update(projectColumns)
-      .eq("tenant_id", tenantId)
-      .eq("id", id)
-      .select()
-      .single()
+    // An update with no columns returns no row, so a team-only change reads it.
+    const projects = this.supabaseService.client.from("projects")
+    const query = Object.keys(projectColumns).length ? projects.update(projectColumns) : projects.select()
+    const { data, error } = await query.eq("tenant_id", tenantId).eq("id", id).select().single()
 
     if (error) throw error
 

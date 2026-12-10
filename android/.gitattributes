@@ -1,0 +1,2 @@
+# Screenshot references: never diff or merge them as text.
+*.png binary

@@ -1,0 +1,115 @@
+# Every dependency version lives here and nowhere else. Checked against the
+# Google Maven, Maven Central, and Gradle Plugin Portal metadata on 2026-12-09.
+# A new entry goes through the supply-chain-auditor agent first.
+
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
+coreKtx = "1.19.1"
+activityCompose = "1.13.0"
+lifecycle = "2.11.1"
+# Read from Google Maven metadata on 2026-12-10: newest stable.
+navigation = "2.10.2"
+junit = "6.1.3"
+konsist = "0.18.1"
+ktlintGradle = "15.0.0"
+# detekt 2.x is still alpha. 1.23.8 runs as a CLI in its own classpath, so it
+# keeps the Kotlin it was built with and never meets the project's Kotlin.
+detekt = "1.23.8"
+detektKotlin = "2.0.21"
+# Network. OkHttp, Retrofit, kotlinx metadata read from Maven Central 2026-12-09.
+okhttp = "5.5.1"
+# Retrofit 3.0.0 declares OkHttp 4; resolution takes OkHttp 5.5.1, on purpose.
+retrofit = "3.0.0"
+kotlinxSerialization = "1.13.0"
+coroutines = "1.11.0"
+# DI. Hilt 2.59+ supports AGP 9; versions read from the Maven metadata 2026-12-09.
+hilt = "2.61"
+ksp = "2.3.15"
+androidxHilt = "1.4.0"
+# Session storage, read from the Maven metadata 2026-12-10.
+datastore = "1.3.0"
+# Screenshot tests, read from the Maven metadata 2026-12-09. Robolectric 4.18
+# covers API 24 to 37; its JUnit 5 runner is only in 4.19 betas, so these
+# tests are JUnit 4, run on the JUnit Platform through the vintage engine.
+roborazzi = "1.81.0"
+robolectric = "4.18.1"
+junit4 = "4.13.2"
+# The Android 17 (API 37) jar Robolectric 4.18.1 asks for, from its
+# DefaultSdkProvider. Change it together with robolectric.
+robolectricAndroidAll = "17-robolectric-16653203-i7"
+# Roborazzi brings Espresso 3.5.1 and androidx.test core 1.5.0, which call
+# InputManager.getInstance(), gone on API 37. These are the releases that
+# match the monitor 1.8.0 the rest of the graph already picks. Drop both
+# pins once a Roborazzi release brings Espresso 3.6 or later on its own.
+androidxTestEspresso = "3.7.0"
+androidxTestCore = "1.7.0"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
+androidx-hilt-lifecycle-viewmodel-compose = { group = "androidx.hilt", name = "hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+
+junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
+junit-vintage-engine = { group = "org.junit.vintage", name = "junit-vintage-engine" }
+junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
+androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidxTestEspresso" }
+robolectric-android-all = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectricAndroidAll" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
+detekt-cli = { group = "io.gitlab.arturbosch.detekt", name = "detekt-cli", version.ref = "detekt" }
+
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver3", version.ref = "okhttp" }
+retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+retrofit-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-core = { group = "com.google.dagger", name = "hilt-core", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+
+# Used only by build-logic.
+android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+compose-gradle-plugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
+ktlint-gradle-plugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
+hilt-gradle-plugin = { group = "com.google.dagger", name = "hilt-android-gradle-plugin", version.ref = "hilt" }
+roborazzi-gradle-plugin = { group = "io.github.takahirom.roborazzi", name = "roborazzi-gradle-plugin", version.ref = "roborazzi" }
+ksp-gradle-plugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+
+# This project's convention plugins, from build-logic/.
+projects-android-application = { id = "projects.android.application" }
+projects-jvm-library = { id = "projects.jvm.library" }
+projects-android-library = { id = "projects.android.library" }
+projects-android-compose = { id = "projects.android.compose" }
+projects-android-feature = { id = "projects.android.feature" }
+projects-hilt = { id = "projects.hilt" }

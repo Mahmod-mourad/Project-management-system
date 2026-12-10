@@ -1,0 +1,91 @@
+# Detekt overrides on top of the default rule set (buildUponDefaultConfig = true
+# in the convention plugin). Only what this library decides differently is here.
+#
+# The limits are ADR 004's: 40 lines per function and complexity 10, and they
+# are errors. File length (250) has no Detekt rule; check-size.sh --ext kt
+# covers it in the Stop hook and CI.
+#
+# An exception goes in review, as @Suppress("RuleId") with a comment saying
+# why, on the one declaration. Never by raising a threshold here for one file.
+
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  LongMethod:
+    active: true
+    threshold: 40
+    # Compose previews and NavGraph builders are lists, not logic.
+    ignoreAnnotated: ['Preview']
+    # ADR 004: tests get the 400-line file limit, and the function limits are
+    # off. A test reads top to bottom; splitting it to pass a count hides it.
+    excludes: &tests ['**/test/**', '**/androidTest/**', '**/testFixtures/**']
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 10
+    excludes: *tests
+    # A `when` over a sealed type is one decision with N arms, not N decisions.
+    ignoreSimpleWhenEntries: true
+  LongParameterList:
+    active: true
+    # Composables take state plus one lambda per event; that's the pattern.
+    functionThreshold: 4
+    constructorThreshold: 7
+    ignoreAnnotated: ['Composable']
+    ignoreDefaultParameters: true
+  NestedBlockDepth:
+    active: true
+    threshold: 3
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 15
+    thresholdInClasses: 15
+    ignorePrivate: true
+
+naming:
+  FunctionNaming:
+    active: true
+    # Composables are PascalCase by convention.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    active: true
+    # SCREAMING_SNAKE (the Kotlin style, which ktlint enforces) or PascalCase.
+    # Without the underscore the two tools contradict on every const val.
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
+
+style:
+  MagicNumber:
+    active: true
+    # Dimensions and colors come from the design tokens, so a magic number in UI
+    # code is exactly the bug this rule exists for. Tests and previews are exempt.
+    excludes: *tests
+    ignoreAnnotated: ['Preview']
+    ignorePropertyDeclaration: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - value: 'TODO:'
+        reason: 'A TODO references an issue: TODO(#123).'
+  UnusedPrivateMember:
+    active: true
+    allowedNames: '.*Preview'
+
+exceptions:
+  # Catching Exception is how a coroutine's CancellationException gets
+  # swallowed. Catch the specific I/O and HTTP types in the repository.
+  TooGenericExceptionCaught:
+    active: true
+  SwallowedException:
+    active: true
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: true
+  SuspendFunWithFlowReturnType:
+    active: true

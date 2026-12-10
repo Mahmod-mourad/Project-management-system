@@ -92,25 +92,19 @@ export class UserService {
   }
 
   async remove(tenantId: string, id: string) {
-    // Scoped to the tenant, so a caller cannot delete a profile that is not
-    // theirs to delete. The row count tells us whether it matched.
-    const { data: deleted, error: profileError } = await this.supabaseService.client
+    // Scoped to the tenant, so a caller cannot delete a sign-in that is not
+    // theirs to delete.
+    const { data: found, error } = await this.supabaseService.client
       .from("profiles")
-      .delete()
+      .select("id")
       .eq("tenant_id", tenantId)
       .eq("id", id)
-      .select("id")
 
-    if (profileError) throw profileError
+    if (error) throw error
+    if (!found || found.length === 0) throw new NotFoundException("User not found")
 
-    if (!deleted || deleted.length === 0) {
-      // The old code deleted the auth account regardless of whether the profile
-      // delete matched anything, so a bad id still destroyed a login.
-      throw new NotFoundException("User not found")
-    }
-
+    // The profile goes with the sign-in (ON DELETE CASCADE): both or neither.
     const { error: authError } = await this.supabaseService.client.auth.admin.deleteUser(id)
-
     if (authError) throw authError
 
     return { message: "User deleted successfully" }

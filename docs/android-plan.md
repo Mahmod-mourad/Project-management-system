@@ -5,19 +5,28 @@ management system. The NestJS API stays the only backend. The app shows what the
 returns and never decides a permission or a calculation on its own.
 
 Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes), Phase 1
-(foundation) and the account endpoints Phase 2 needs are merged. Phase 2 (sign in, profile, change
-password, account deletion, sign out, force update, token refresh) is on `feat/android-auth`.
+(foundation), Phase 2 (sign in, profile, account) and the first part of Phase 3 (API paging and
+search, My tasks with an offline copy) are merged. The rest of Phase 3 (projects, project detail,
+dashboard, offline copies of each) is on `feat/android-projects`. The app has run on an emulator
+against the local API.
+
+Paging 3 is not used: its types would leak into the plain-Kotlin domain layer, so lists load the
+next page with `limit` and `offset`.
 
 Still open:
 
-- No run on an emulator or a phone yet, so neither Phase 1 nor Phase 2 is done by its own rule.
+- Not run on a real phone. Change password and account deletion not tried on the emulator.
+- `GET /projects/:id` answered 404 on any database error, which made the app drop its saved copy.
+  The fix is on `fix/api-project-read-errors` and should ship before the app.
 - The API does not revoke tokens: signing out or changing the password leaves issued tokens valid,
   and `POST /auth/refresh` keeps extending them. Needs a backend change of its own.
 - `POST /auth/delete-account` removes the profile before the sign-in, so a failure in between leaves
   a sign-in nobody can remove. A database error while checking a token answers 401, which signs the
   user out.
 - App, lower priority: no retry for the organisation card alone, Keystore work on the main thread,
-  no `FLAG_SECURE` decision.
+  no `FLAG_SECURE` decision. Search returns the first 30 matches only and does not survive process
+  death. TalkBack is not told when search results or an error appear. Saved text can stay in the
+  database file's free space after sign-out (private app storage only).
 
 ## 1. The system today
 

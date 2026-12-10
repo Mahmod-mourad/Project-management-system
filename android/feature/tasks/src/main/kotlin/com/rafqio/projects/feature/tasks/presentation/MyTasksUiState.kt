@@ -10,6 +10,8 @@ internal data class MyTasksUiState(
     val notice: Int? = null,
     val canLoadMore: Boolean = false,
     val loadingMore: Boolean = false,
+    /** Shown next to the button, which can be a long way down the list. */
+    val loadMoreError: Int? = null,
 )
 
 internal sealed interface TasksContent {

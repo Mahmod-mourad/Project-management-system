@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_my_tasks">My tasks</string>
+    <string name="dashboard_all_tasks">All tasks</string>
+    <string name="dashboard_projects">Projects</string>
+    <string name="dashboard_total">Total</string>
+    <string name="dashboard_open">Open</string>
+    <string name="dashboard_overdue">Overdue</string>
+    <string name="dashboard_completed">Completed</string>
+    <string name="dashboard_in_progress">In progress</string>
+</resources>

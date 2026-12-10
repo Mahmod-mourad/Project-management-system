@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +46,11 @@ internal fun Placeholder(
 @Composable
 internal fun LoadMore(
     loading: Boolean,
+    error: Int?,
     onClick: () -> Unit,
-) = OutlinedButton(onClick = onClick, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
-    Text(stringResource(if (loading) R.string.tasks_loading else R.string.tasks_load_more))
+) = Column {
+    error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+    OutlinedButton(onClick = onClick, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(if (loading) R.string.tasks_loading else R.string.tasks_load_more))
+    }
 }

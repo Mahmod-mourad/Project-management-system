@@ -3,4 +3,14 @@
     <string name="design_back">Back</string>
     <string name="design_submitting">One moment…</string>
     <string name="design_waking">Waking the server. This can take up to a minute.</string>
+    <string name="design_loading">Loading…</string>
+    <string name="design_retry">Try again</string>
+    <string name="design_showing_saved">%1$s Showing what was saved last.</string>
+    <string name="design_error_offline">You\'re offline.</string>
+    <string name="design_error_timeout">The server took too long to answer.</string>
+    <string name="design_error_server_down">The server isn\'t answering right now.</string>
+    <string name="design_error_rate_limited">Too many tries. Wait a few minutes.</string>
+    <string name="design_error_forbidden">You don\'t have access to this. Your organisation\'s account may not be active.</string>
+    <string name="design_error_not_found">This no longer exists.</string>
+    <string name="design_error_unexpected">Something went wrong.</string>
 </resources>

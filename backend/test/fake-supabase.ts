@@ -20,7 +20,8 @@ export class FakeSupabase {
   private failures = new Map<string, DbError>()
   private nextId = 1
 
-  passwordAccepted: (email: string) => string | null = () => null
+  passwordAccepted: (email: string, password: string) => string | null = () => null
+  authCalls: { op: "updatePassword" | "deleteUser"; id: string; password?: string }[] = []
 
   /** The next write to this table fails with this error. */
   failNextWrite(table: string, error: DbError) {
@@ -39,14 +40,27 @@ export class FakeSupabase {
 
   readonly client = {
     from: (table: string) => new Query(this, table),
-    auth: { admin: { signOut: async () => ({ error: null }) } },
+    auth: {
+      admin: {
+        signOut: async () => ({ error: null }),
+        getUserById: async (id: string) => ({ data: { user: { id, email: `${id}@auth.example.com` } }, error: null }),
+        updateUserById: async (id: string, changes: { password: string }) => {
+          this.authCalls.push({ op: "updatePassword", id, password: changes.password })
+          return { error: null }
+        },
+        deleteUser: async (id: string) => {
+          this.authCalls.push({ op: "deleteUser", id })
+          return { error: null }
+        },
+      },
+    },
   }
 
   createAuthClient() {
     return {
       auth: {
-        signInWithPassword: async ({ email }: { email: string }) => {
-          const id = this.passwordAccepted(email)
+        signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
+          const id = this.passwordAccepted(email, password)
           return id
             ? { data: { user: { id, email } }, error: null }
             : { data: {}, error: { message: "Invalid login credentials" } }

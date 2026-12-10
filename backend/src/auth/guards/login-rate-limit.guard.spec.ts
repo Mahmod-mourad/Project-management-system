@@ -24,6 +24,17 @@ describe("LoginRateLimitGuard", () => {
     }
   })
 
+  it("counts a signed-in user across addresses", () => {
+    const guard = new LoginRateLimitGuard()
+    const from = (ip: string) =>
+      guard.canActivate({
+        switchToHttp: () => ({ getRequest: () => ({ ip, user: { id: "user-1" }, body: {} }) }),
+      } as unknown as ExecutionContext)
+    for (let n = 0; n < 10; n++) from(`10.0.0.${n}`)
+
+    expect(() => from("10.0.1.1")).toThrow(HttpException)
+  })
+
   it("does not fail on an email that is not a string", () => {
     expect(attempt(new LoginRateLimitGuard(), "10.0.0.1", { toString: 1 })).toBe(true)
   })

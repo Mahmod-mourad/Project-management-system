@@ -14,6 +14,7 @@
     <string name="profile_retry">Try again</string>
     <string name="profile_loading">Loading your profile</string>
     <string name="profile_sign_out">Sign out</string>
+    <string name="profile_privacy_policy">Privacy policy</string>
 
     <string name="profile_organisation_title">Organisation</string>
     <string name="profile_organisation_unavailable">Couldn\'t load your organisation\'s details.</string>

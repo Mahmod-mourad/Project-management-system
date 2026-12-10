@@ -70,7 +70,7 @@ private fun AppNavHost(signedIn: Boolean) {
             projectsScreens(navController, onOpenTask = navController::openTask)
             dashboardScreen()
             notificationsScreen(onOpenTask = navController::openTask, onOpenProject = navController::openProject)
-            profileScreens(navController)
+            profileScreens(navController, privacyUrl = BuildConfig.PRIVACY_URL)
         }
     }
     LaunchedEffect(signedIn) { navController.followSession(signedIn) }

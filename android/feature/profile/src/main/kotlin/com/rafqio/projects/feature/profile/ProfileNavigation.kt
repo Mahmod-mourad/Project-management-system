@@ -8,10 +8,14 @@ import com.rafqio.projects.feature.profile.ui.DeleteAccountScreen
 import com.rafqio.projects.feature.profile.ui.ProfileScreen
 import kotlinx.serialization.Serializable
 
-/** The profile, and the two screens reached from it. */
-fun NavGraphBuilder.profileScreens(navController: NavController) {
+/** The profile, and the two screens reached from it. An empty [privacyUrl] shows no link. */
+fun NavGraphBuilder.profileScreens(
+    navController: NavController,
+    privacyUrl: String,
+) {
     composable<ProfileRoute> {
         ProfileScreen(
+            privacyUrl = privacyUrl,
             onChangePassword = { navController.navigate(ChangePasswordRoute) { launchSingleTop = true } },
             onDeleteAccount = { navController.navigate(DeleteAccountRoute) { launchSingleTop = true } },
         )

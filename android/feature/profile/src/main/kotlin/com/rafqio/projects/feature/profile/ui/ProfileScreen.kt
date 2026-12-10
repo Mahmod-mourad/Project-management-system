@@ -27,12 +27,13 @@ import com.rafqio.projects.feature.profile.presentation.ProfileViewModel
 
 @Composable
 internal fun ProfileScreen(
+    privacyUrl: String,
     onChangePassword: () -> Unit,
     onDeleteAccount: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ProfileScreenContent(state, viewModel::onEvent, onChangePassword, onDeleteAccount)
+    ProfileScreenContent(state, viewModel::onEvent, onChangePassword, onDeleteAccount, privacyUrl)
 }
 
 @Composable
@@ -41,6 +42,7 @@ internal fun ProfileScreenContent(
     onEvent: (ProfileEvent) -> Unit,
     onChangePassword: () -> Unit,
     onDeleteAccount: () -> Unit,
+    privacyUrl: String = "",
 ) = FormScreen(title = R.string.profile_title) {
     when (val content = state.content) {
         ProfileContent.Loading -> {
@@ -73,6 +75,7 @@ internal fun ProfileScreenContent(
     ) {
         Text(stringResource(R.string.profile_sign_out))
     }
+    PrivacyLink(privacyUrl)
     if (state.content is ProfileContent.Ready) {
         TextButton(onClick = onDeleteAccount) {
             Text(stringResource(R.string.profile_delete_account), color = MaterialTheme.colorScheme.error)

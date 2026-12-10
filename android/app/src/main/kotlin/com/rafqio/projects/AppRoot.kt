@@ -2,8 +2,12 @@ package com.rafqio.projects
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,12 +18,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rafqio.projects.core.common.SessionState
 import com.rafqio.projects.feature.auth.LogInRoute
 import com.rafqio.projects.feature.auth.logInScreen
-import com.rafqio.projects.feature.profile.ProfileRoute
 import com.rafqio.projects.feature.profile.profileScreens
+import com.rafqio.projects.feature.tasks.TasksRoute
+import com.rafqio.projects.feature.tasks.tasksScreen
 import kotlinx.coroutines.flow.first
 
 /**
@@ -42,10 +48,22 @@ internal fun AppRoot(viewModel: SessionViewModel = hiltViewModel()) {
 private fun AppNavHost(signedIn: Boolean) {
     val navController = rememberNavController()
     // Only the first start counts; after that the session effect below moves the user.
-    val start: Any = remember { if (signedIn) ProfileRoute else LogInRoute }
-    NavHost(navController = navController, startDestination = start) {
-        logInScreen()
-        profileScreens(navController)
+    val start: Any = remember { if (signedIn) TasksRoute else LogInRoute }
+    val current = navController.currentBackStackEntryAsState().value?.destination
+    Scaffold(
+        bottomBar = { if (signedIn && current.isTab()) MainTabs(current, navController) },
+        // Each screen has its own Scaffold, which handles the system bars.
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = start,
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+        ) {
+            logInScreen()
+            tasksScreen()
+            profileScreens(navController)
+        }
     }
     LaunchedEffect(signedIn) { navController.followSession(signedIn) }
 }
@@ -57,10 +75,13 @@ private suspend fun NavHostController.followSession(signedIn: Boolean) {
     // rotation a signed-in user stays on whichever screen they were on.
     val onLogIn = here.hasRoute(LogInRoute::class)
     if (signedIn == onLogIn) {
-        val target: Any = if (signedIn) ProfileRoute else LogInRoute
+        val target: Any = if (signedIn) TasksRoute else LogInRoute
         navigate(target) {
             popUpTo(graph.id) { inclusive = true }
             launchSingleTop = true
         }
+        // A tab left behind is saved aside, not on the stack, so popping misses
+        // it. Without this the next person gets the last one's screen back.
+        clearSavedTabs()
     }
 }

@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":feature:auth"))
     implementation(project(":feature:dashboard"))
+    implementation(project(":feature:notifications"))
     implementation(project(":feature:projects"))
     implementation(project(":feature:profile"))
     implementation(project(":feature:startup"))

@@ -140,4 +140,16 @@ class TaskFormViewModelTest {
 
             assertEquals(null, form.state.value.loadError)
         }
+
+    /** A notification can name a task that has since been deleted. */
+    @Test
+    fun `a task that was deleted says so`() =
+        runTest(dispatcher) {
+            editor.loadFailure = AppError.NotFound
+
+            val form = form(SavedStateHandle(mapOf(TASK_ID_ARGUMENT to "gone")))
+            advanceUntilIdle()
+
+            assertEquals(R.string.tasks_error_gone, form.state.value.loadError)
+        }
 }

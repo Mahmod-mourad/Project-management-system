@@ -24,7 +24,9 @@ import com.rafqio.projects.core.common.SessionState
 import com.rafqio.projects.feature.auth.LogInRoute
 import com.rafqio.projects.feature.auth.logInScreen
 import com.rafqio.projects.feature.dashboard.dashboardScreen
+import com.rafqio.projects.feature.notifications.notificationsScreen
 import com.rafqio.projects.feature.profile.profileScreens
+import com.rafqio.projects.feature.projects.openProject
 import com.rafqio.projects.feature.projects.projectsScreens
 import com.rafqio.projects.feature.tasks.TasksRoute
 import com.rafqio.projects.feature.tasks.openTask
@@ -67,6 +69,7 @@ private fun AppNavHost(signedIn: Boolean) {
             tasksScreens(navController)
             projectsScreens(navController, onOpenTask = navController::openTask)
             dashboardScreen()
+            notificationsScreen(onOpenTask = navController::openTask, onOpenProject = navController::openProject)
             profileScreens(navController)
         }
     }

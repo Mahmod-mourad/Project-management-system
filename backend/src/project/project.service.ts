@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
+import { assertInTenant } from "../common/tenant-references"
 import { SupabaseService } from "../supabase/supabase.service"
 import { CreateProjectDto, UpdateProjectDto } from "./dto/project.dto"
 
@@ -16,6 +17,7 @@ export class ProjectService {
    */
   async create(tenantId: string, createProjectDto: CreateProjectDto) {
     const { team_member_ids, ...projectColumns } = createProjectDto
+    await this.assertManager(tenantId, projectColumns.manager_id)
 
     const { data, error } = await this.supabaseService.client
       .from("projects")
@@ -59,6 +61,8 @@ export class ProjectService {
       `)
       .eq("tenant_id", tenantId)
       .eq("id", id)
+      // A task row left pointing here from another tenant is not shown.
+      .eq("tasks.tenant_id", tenantId)
       .single()
 
     if (error) throw new NotFoundException("Project not found")
@@ -67,6 +71,7 @@ export class ProjectService {
 
   async update(tenantId: string, id: string, updateProjectDto: UpdateProjectDto) {
     const { team_member_ids, ...projectColumns } = updateProjectDto
+    await this.assertManager(tenantId, projectColumns.manager_id)
 
     const { data, error } = await this.supabaseService.client
       .from("projects")
@@ -98,7 +103,8 @@ export class ProjectService {
    * id adds nobody rather than putting an outsider on the project.
    */
   private async replaceTeam(tenantId: string, projectId: string, memberIds?: string[]): Promise<void> {
-    if (memberIds === undefined) return
+    // null passes @IsOptional, and means the same as leaving the field out.
+    if (!memberIds) return
 
     const { error: clearError } = await this.supabaseService.client
       .from("project_members")
@@ -125,7 +131,22 @@ export class ProjectService {
     if (insertError) throw insertError
   }
 
+  private assertManager(tenantId: string, managerId: string | undefined) {
+    return assertInTenant(this.supabaseService.client, tenantId, "profiles", "manager_id", managerId)
+  }
+
   async getProjectStats(tenantId: string, projectId: string) {
+    // project_members has no tenant column, so the project is checked first.
+    const { error } = await this.supabaseService.client
+      .from("projects")
+      .select("id")
+      .eq("tenant_id", tenantId)
+      .eq("id", projectId)
+      .single()
+
+    // A missing row becomes 404 in the exception filter; a real failure stays one.
+    if (error) throw error
+
     const [tasks, completedTasks, teamMembers] = await Promise.all([
       this.supabaseService.client
         .from("tasks")

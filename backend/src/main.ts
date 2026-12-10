@@ -1,15 +1,19 @@
 import { NestFactory } from "@nestjs/core"
 import { ValidationPipe } from "@nestjs/common"
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger"
+import type { NestExpressApplication } from "@nestjs/platform-express"
 import { AppModule } from "./app.module"
+import { trustProxyHops } from "./common/trust-proxy"
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     cors: {
       origin: process.env.FRONTEND_URL || "http://localhost:3000",
       credentials: true,
     },
   })
+
+  app.set("trust proxy", trustProxyHops(process.env.TRUST_PROXY_HOPS))
 
   // API prefix
   app.setGlobalPrefix("api/v1")

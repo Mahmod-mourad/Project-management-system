@@ -4,11 +4,13 @@ import { TaskService } from "./task.service"
 import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto"
 import { TenantGuard } from "../common/guards/tenant.guard"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
+import { MANAGEMENT_ROLES, Roles } from "../common/decorators/roles.decorator"
+import { RolesGuard } from "../common/guards/roles.guard"
 
 @ApiTags("tasks")
 @ApiBearerAuth()
 @ApiHeader({ name: "x-tenant-id", required: true })
-@UseGuards(JwtAuthGuard, TenantGuard)
+@UseGuards(JwtAuthGuard, TenantGuard, RolesGuard)
 @Controller("tasks")
 export class TaskController {
   constructor(private readonly taskService: TaskService) {}
@@ -45,6 +47,7 @@ export class TaskController {
   }
 
   @Delete(":id")
+  @Roles(...MANAGEMENT_ROLES)
   @ApiOperation({ summary: "Delete task" })
   remove(@Headers('x-tenant-id') tenantId: string, @Param('id') id: string) {
     return this.taskService.remove(tenantId, id)

@@ -15,6 +15,7 @@ const { ExpressAdapter } = require('@nestjs/platform-express');
 const { ValidationPipe } = require('@nestjs/common');
 const { DocumentBuilder, SwaggerModule } = require('@nestjs/swagger');
 const { AppModule } = require('../dist/app.module');
+const { trustProxyHops } = require('../dist/common/trust-proxy');
 
 let appPromise = null;
 
@@ -22,6 +23,7 @@ async function getApp() {
   if (!appPromise) {
     appPromise = (async () => {
       const server = express();
+      server.set('trust proxy', trustProxyHops(process.env.TRUST_PROXY_HOPS ?? '1'));
       const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
 
       app.enableCors({

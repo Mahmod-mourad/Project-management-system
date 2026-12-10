@@ -64,6 +64,6 @@ describe("TenantGuard", () => {
       user: { id: "user-1", tenant_id: "tenant-a" },
     }
 
-    await expect(guard.canActivate(contextFor(request))).rejects.toBeInstanceOf(UnauthorizedException)
+    await expect(guard.canActivate(contextFor(request))).rejects.toBeInstanceOf(ForbiddenException)
   })
 })

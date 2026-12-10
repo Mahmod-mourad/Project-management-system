@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger"
 import { AuthService } from "./auth.service"
 import { LoginDto } from "./dto/auth.dto"
 import { JwtAuthGuard } from "./guards/jwt-auth.guard"
+import { LoginRateLimitGuard } from "./guards/login-rate-limit.guard"
 
 interface AuthenticatedRequest {
   user: {
@@ -25,6 +26,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("login")
+  @UseGuards(LoginRateLimitGuard)
   @ApiOperation({ summary: "Login user" })
   login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto)

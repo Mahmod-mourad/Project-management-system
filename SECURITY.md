@@ -74,6 +74,13 @@ account, which would otherwise leave a tenant with no administrator.
 count is checked before the Supabase auth account is removed. Previously the auth account was
 deleted regardless, so a wrong id destroyed a working login and left the profile in place.
 
+**Ids in a request body are checked too.** `project_id`, `assignee_id` and `manager_id` must belong
+to the caller's tenant. A foreign key only proves a row exists somewhere.
+`scripts/05-clear-cross-tenant-references.sql` clears links written before this check existed.
+
+**Projects are managed by administrators and managers.** Creating, editing and deleting a project,
+and deleting a task, need one of those two roles. Every member can create and edit tasks.
+
 ## Authentication
 
 - Passwords are handled by Supabase GoTrue — bcrypt, never by this codebase. The API has no
@@ -112,7 +119,11 @@ applied to any request, every one would have failed. They were theatre.
 
 Worth stating plainly rather than implying they are handled.
 
-- **No rate limiting** anywhere, including on sign-in.
+- **Rate limiting is on sign-in only,** counted in memory per process. It resets on restart and is
+  not shared between instances, so it is weak on serverless hosting.
+- **Logout does not revoke the API's token.** It stays valid until it expires.
+- **Tenant references are checked in the API, not by the database.** There are no composite foreign
+  keys that would stop a future code path linking two tenants.
 - **No password reset.** The sign-in form used to link to one; the link went nowhere, so it is
   gone. An administrator setting a new password is the only recovery path.
 - **No audit log.** There was a table for one, with nothing writing to it. It was dropped rather

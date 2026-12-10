@@ -2,5 +2,7 @@
 <resources>
     <string name="app_name">Rafqio Projects</string>
     <string name="tab_tasks">My tasks</string>
+    <string name="tab_projects">Projects</string>
+    <string name="tab_dashboard">Stats</string>
     <string name="tab_profile">Profile</string>
 </resources>

@@ -12,7 +12,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
+import com.rafqio.projects.feature.dashboard.DashboardRoute
 import com.rafqio.projects.feature.profile.ProfileRoute
+import com.rafqio.projects.feature.projects.ProjectsRoute
 import com.rafqio.projects.feature.tasks.TasksRoute
 
 private class Tab(
@@ -24,6 +26,8 @@ private class Tab(
 private val tabs =
     listOf(
         Tab(TasksRoute, R.string.tab_tasks, R.drawable.ic_tab_tasks),
+        Tab(ProjectsRoute, R.string.tab_projects, R.drawable.ic_tab_projects),
+        Tab(DashboardRoute, R.string.tab_dashboard, R.drawable.ic_tab_dashboard),
         Tab(ProfileRoute, R.string.tab_profile, R.drawable.ic_tab_profile),
     )
 
@@ -49,6 +53,8 @@ internal fun MainTabs(
 /** Drops what switching tabs saved aside, with the ViewModels that held it. */
 internal fun NavHostController.clearSavedTabs() {
     clearBackStack<TasksRoute>()
+    clearBackStack<ProjectsRoute>()
+    clearBackStack<DashboardRoute>()
     clearBackStack<ProfileRoute>()
 }
 

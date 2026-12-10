@@ -23,7 +23,9 @@ import androidx.navigation.compose.rememberNavController
 import com.rafqio.projects.core.common.SessionState
 import com.rafqio.projects.feature.auth.LogInRoute
 import com.rafqio.projects.feature.auth.logInScreen
+import com.rafqio.projects.feature.dashboard.dashboardScreen
 import com.rafqio.projects.feature.profile.profileScreens
+import com.rafqio.projects.feature.projects.projectsScreens
 import com.rafqio.projects.feature.tasks.TasksRoute
 import com.rafqio.projects.feature.tasks.tasksScreen
 import kotlinx.coroutines.flow.first
@@ -62,6 +64,8 @@ private fun AppNavHost(signedIn: Boolean) {
         ) {
             logInScreen()
             tasksScreen()
+            projectsScreens(navController)
+            dashboardScreen()
             profileScreens(navController)
         }
     }

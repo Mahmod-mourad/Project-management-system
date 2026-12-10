@@ -109,6 +109,21 @@ class MyTasksViewModelTest {
         }
 
     @Test
+    fun `a failed load more is reported by the button, not over the list`() =
+        runTest(dispatcher) {
+            tasks.hasMore = true
+            viewModel
+            advanceUntilIdle()
+            tasks.failWith = AppError.Offline
+
+            viewModel.onEvent(MyTasksEvent.LoadMore)
+            advanceUntilIdle()
+
+            assertEquals(R.string.tasks_error_offline, viewModel.state.value.loadMoreError)
+            assertEquals(null, viewModel.state.value.notice)
+        }
+
+    @Test
     fun `search waits for typing to pause, and clearing it brings the list back`() =
         runTest(dispatcher) {
             tasks.onServer = listOf(task("1", "Ship"), task("2", "Test"))

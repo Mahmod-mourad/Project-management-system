@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="projects_title">Projects</string>
+    <string name="projects_detail_title">Project</string>
+    <string name="projects_search_label">Search projects</string>
+    <string name="projects_empty">Your organisation has no projects yet.</string>
+    <string name="projects_nothing_found">No project matches that.</string>
+    <string name="projects_load_more">Load more</string>
+    <string name="projects_counts">Tasks: %1$d · Team: %2$d</string>
+    <string name="projects_starts">Starts %1$s</string>
+    <string name="projects_ends">Ends %1$s</string>
+    <string name="projects_progress">%1$d of %2$d tasks completed (%3$d%%)</string>
+    <string name="projects_team">Team</string>
+    <string name="projects_no_team">Nobody is on this project yet.</string>
+    <string name="projects_tasks">Tasks</string>
+    <string name="projects_no_tasks">No tasks yet.</string>
+    <string name="projects_task_done">Completed</string>
+    <string name="projects_status_planning">Planning</string>
+    <string name="projects_status_in_progress">In progress</string>
+    <string name="projects_status_on_hold">On hold</string>
+    <string name="projects_status_completed">Completed</string>
+    <string name="projects_status_cancelled">Cancelled</string>
+    <string name="projects_status_unknown">Other status</string>
+</resources>

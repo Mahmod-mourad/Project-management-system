@@ -29,12 +29,15 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:database"))
     implementation(project(":core:datastore"))
     implementation(project(":core:designsystem"))
     // Resolved here as okhttp-android (an AAR with its own R8 rules), not the
     // okhttp-jvm the module itself builds against, so lock and verify it here.
     implementation(project(":core:network"))
     implementation(project(":feature:auth"))
+    implementation(project(":feature:dashboard"))
+    implementation(project(":feature:projects"))
     implementation(project(":feature:profile"))
     implementation(project(":feature:startup"))
     implementation(project(":feature:tasks"))

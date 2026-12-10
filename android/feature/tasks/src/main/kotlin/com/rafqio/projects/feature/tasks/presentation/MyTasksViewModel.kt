@@ -84,7 +84,7 @@ internal class MyTasksViewModel
 
         private fun refresh() {
             if (mutableState.value.refreshing) return
-            mutableState.update { it.copy(refreshing = true) }
+            mutableState.update { it.copy(refreshing = true, loadMoreError = null) }
             viewModelScope.launch {
                 val result = refreshTasks()
                 refreshedOnce = true
@@ -102,14 +102,14 @@ internal class MyTasksViewModel
         private fun loadMore() {
             val now = mutableState.value
             if (now.loadingMore || now.refreshing || !now.canLoadMore) return
-            mutableState.update { it.copy(loadingMore = true) }
+            mutableState.update { it.copy(loadingMore = true, loadMoreError = null) }
             viewModelScope.launch {
                 val result = loadMoreTasks()
                 if (result is Result.Success) failure = null
                 mutableState.update {
                     when (result) {
                         is Result.Success -> it.copy(loadingMore = false, canLoadMore = result.value, notice = null)
-                        is Result.Failure -> it.copy(loadingMore = false, notice = result.error.tasksMessage())
+                        is Result.Failure -> it.copy(loadingMore = false, loadMoreError = result.error.tasksMessage())
                     }
                 }
             }

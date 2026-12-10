@@ -27,7 +27,7 @@ class PasswordViewModelsTest {
     private val dispatcher = StandardTestDispatcher()
     private val profiles = FakeProfileRepository()
     private val sessions = signedIn()
-    private val change by lazy { ChangePasswordViewModel(ChangePasswordUseCase(profiles)) }
+    private val change by lazy { ChangePasswordViewModel(ChangePasswordUseCase(profiles, signedIn())) }
     private val delete by lazy { DeleteAccountViewModel(DeleteAccountUseCase(profiles, sessions)) }
 
     @BeforeEach

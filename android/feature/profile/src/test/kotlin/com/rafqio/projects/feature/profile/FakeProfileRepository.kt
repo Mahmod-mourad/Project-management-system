@@ -23,6 +23,7 @@ internal class FakeProfileRepository : ProfileRepository {
     var organisationAnswer: Result<Organisation, AppError> = Result.Success(ACME)
     var failWith: AppError? = null
     var takesMillis = 0L
+    var newToken: String? = null
     val calls = mutableListOf<String>()
 
     override suspend fun profile() = profileAnswer.also { calls += "profile" }
@@ -40,7 +41,7 @@ internal class FakeProfileRepository : ProfileRepository {
     override suspend fun changePassword(
         current: String,
         new: String,
-    ) = answer("change-password", Unit)
+    ) = answer("change-password", newToken)
 
     override suspend fun deleteAccount(password: String) = answer("delete-account", Unit)
 

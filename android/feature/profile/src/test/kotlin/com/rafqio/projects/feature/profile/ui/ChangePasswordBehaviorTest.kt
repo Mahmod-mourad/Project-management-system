@@ -14,6 +14,7 @@ import com.rafqio.projects.core.designsystem.ProjectsTheme
 import com.rafqio.projects.feature.profile.FakeProfileRepository
 import com.rafqio.projects.feature.profile.R
 import com.rafqio.projects.feature.profile.presentation.ChangePasswordViewModel
+import com.rafqio.projects.feature.profile.signedIn
 import com.rafqio.projects.feature.profile.usecase.ChangePasswordUseCase
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +28,7 @@ internal class ChangePasswordBehaviorTest {
     val compose = createComposeRule()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val viewModel = ChangePasswordViewModel(ChangePasswordUseCase(FakeProfileRepository()))
+    private val viewModel = ChangePasswordViewModel(ChangePasswordUseCase(FakeProfileRepository(), signedIn()))
 
     private fun field(label: Int) = compose.onNodeWithText(context.getString(label))
 

@@ -23,6 +23,7 @@ internal sealed interface ProfileContent {
         val phone: String,
         val department: String,
         val nameMissing: Boolean = false,
+        val failedChecks: Int = 0,
         val status: FormStatus = FormStatus.Editing,
     ) : ProfileContent {
         override fun toString() = "Ready(role=$role, status=$status)"
@@ -32,15 +33,21 @@ internal sealed interface ProfileContent {
 internal sealed interface ProfileEvent {
     data class NameChanged(
         val value: String,
-    ) : ProfileEvent
+    ) : ProfileEvent {
+        override fun toString() = "NameChanged"
+    }
 
     data class PhoneChanged(
         val value: String,
-    ) : ProfileEvent
+    ) : ProfileEvent {
+        override fun toString() = "PhoneChanged"
+    }
 
     data class DepartmentChanged(
         val value: String,
-    ) : ProfileEvent
+    ) : ProfileEvent {
+        override fun toString() = "DepartmentChanged"
+    }
 
     data object Save : ProfileEvent
 

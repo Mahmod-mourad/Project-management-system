@@ -86,7 +86,7 @@ fun SecretTextField(
  * Only text that differs from the last value reported is sent, so the
  * starting text isn't echoed back. The field follows the ViewModel one way,
  * with one exception: a value the ViewModel emptied (a password after it was
- * used) empties the field too.
+ * used) empties the field too, without reporting that as the person's edit.
  */
 @Composable
 private fun rememberFieldFollowing(
@@ -95,17 +95,26 @@ private fun rememberFieldFollowing(
 ): TextFieldState {
     val field = remember { TextFieldState(value) }
     val latestOnChange by rememberUpdatedState(onChange)
+    val known = remember { LastKnown(value) }
     LaunchedEffect(field) {
-        var known = value
         snapshotFlow { field.text.toString() }.collect { text ->
-            if (text != known) {
-                known = text
+            if (text != known.text) {
+                known.text = text
                 latestOnChange(text)
             }
         }
     }
     LaunchedEffect(value) {
-        if (value.isEmpty() && field.text.isNotEmpty()) field.edit { replace(0, length, "") }
+        // Emptied by the ViewModel: the field last reported something else.
+        if (value.isEmpty() && known.text.isNotEmpty()) {
+            known.text = ""
+            field.edit { replace(0, length, "") }
+        }
     }
     return field
 }
+
+/** The field's text as the ViewModel last heard it. */
+private class LastKnown(
+    var text: String,
+)

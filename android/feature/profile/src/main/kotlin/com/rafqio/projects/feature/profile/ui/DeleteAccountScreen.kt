@@ -1,5 +1,6 @@
 package com.rafqio.projects.feature.profile.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +34,9 @@ internal fun DeleteAccountContent(
     onPasswordChanged: (String) -> Unit,
     onSubmit: () -> Unit,
     onBack: () -> Unit,
-) = FormScreen(title = R.string.profile_delete_account, onBack = onBack) {
+) = FormScreen(title = R.string.profile_delete_account, onBack = onBack, backEnabled = !state.status.isBusy) {
+    // Leaving wouldn't stop a request already sent, only hide how it ended.
+    BackHandler(enabled = state.status.isBusy) {}
     val focus = remember { FocusRequester() }
     FocusFirstProblem(state.failedChecks, listOf(state.problem to focus))
     Text(stringResource(R.string.profile_delete_warning))

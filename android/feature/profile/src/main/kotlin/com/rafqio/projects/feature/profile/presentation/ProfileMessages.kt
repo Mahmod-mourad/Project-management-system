@@ -23,10 +23,15 @@ internal fun AppError.profileMessage(): Int =
         -> R.string.profile_error_unexpected
     }
 
-/** The server answers 400 for a current password that doesn't match. */
+/** For deleting: the server answers 400 for a password that doesn't match. */
 @StringRes
 internal fun AppError.passwordMessage(): Int =
     if (this is AppError.Validation) R.string.profile_error_wrong_password else profileMessage()
+
+/** For changing: 400 is a wrong current password, or a new one the server won't take. */
+@StringRes
+internal fun AppError.changePasswordMessage(): Int =
+    if (this is AppError.Validation) R.string.profile_error_password_refused else profileMessage()
 
 /** 409 is the server refusing to leave an organisation without an administrator. */
 @StringRes

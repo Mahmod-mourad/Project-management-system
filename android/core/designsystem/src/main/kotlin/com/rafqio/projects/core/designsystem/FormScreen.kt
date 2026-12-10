@@ -26,6 +26,7 @@ fun FormScreen(
     @StringRes title: Int,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    backEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(modifier = modifier) { padding ->
@@ -42,7 +43,7 @@ fun FormScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             if (onBack != null) {
-                TextButton(onClick = onBack) { Text(stringResource(R.string.design_back)) }
+                TextButton(onClick = onBack, enabled = backEnabled) { Text(stringResource(R.string.design_back)) }
             }
             Text(
                 text = stringResource(title),

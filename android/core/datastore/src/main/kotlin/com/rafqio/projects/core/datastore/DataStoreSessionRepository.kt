@@ -104,7 +104,8 @@ internal class DataStoreSessionRepository(
 
     // Memory first: from here on no request carries the token, whatever the
     // disk does. If the disk write fails, the next start may find the old
-    // token; the server answers it with a 401, which ends it again.
+    // token, and the server still accepts it until it expires: it does not
+    // revoke tokens yet.
     private suspend fun clear() {
         current.value = SessionState.SignedOut
         try {

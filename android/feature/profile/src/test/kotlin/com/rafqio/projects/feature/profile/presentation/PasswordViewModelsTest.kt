@@ -80,7 +80,7 @@ class PasswordViewModelsTest {
             change.onEvent(ChangePasswordEvent.Submit)
             advanceUntilIdle()
 
-            assertEquals(FormStatus.Failed(R.string.profile_error_wrong_password), change.state.value.status)
+            assertEquals(FormStatus.Failed(R.string.profile_error_password_refused), change.state.value.status)
             assertFalse(sessions.state.value == SessionState.SignedOut)
         }
 

@@ -15,7 +15,8 @@ import androidx.compose.ui.focus.FocusRequester
  * [failedChecks] goes up on every failed check, so the same failure twice
  * still moves focus. Only a new failure moves it: the count already handled
  * is saved, so a rotation or coming back to the screen doesn't grab focus
- * and open the keyboard.
+ * and open the keyboard. The count can also drop (a new ViewModel after the
+ * process died), and the next failure must still count as new.
  */
 @Composable
 fun FocusFirstProblem(
@@ -26,8 +27,8 @@ fun FocusFirstProblem(
     val latestFields by rememberUpdatedState(fields)
     LaunchedEffect(failedChecks) {
         if (failedChecks > handled) {
-            handled = failedChecks
             latestFields.firstOrNull { (problem, _) -> problem != null }?.second?.requestFocus()
         }
+        handled = failedChecks
     }
 }

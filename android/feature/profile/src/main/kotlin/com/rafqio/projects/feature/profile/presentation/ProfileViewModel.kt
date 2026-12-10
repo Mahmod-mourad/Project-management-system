@@ -61,7 +61,7 @@ internal class ProfileViewModel
             val form = mutableState.value.content as? ProfileContent.Ready
             if (form == null || form.status.isBusy) return
             if (form.fullName.isBlank()) {
-                edit { it.copy(nameMissing = true) }
+                edit { it.copy(nameMissing = true, failedChecks = it.failedChecks + 1) }
                 return
             }
             ready { it.copy(status = FormStatus.Submitting) }

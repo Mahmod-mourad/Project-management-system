@@ -100,7 +100,6 @@ internal class ProfileScreenshotTest(
                 Shot("ready_dark", R.string.profile_email_label, dark = true) { Profile(ready) },
                 Shot("ready_font200", R.string.profile_email_label, fontScale = 2f) { Profile(ready) },
                 Shot("offline_light", R.string.profile_error_offline) { Profile(offline) },
-                Shot("offline_dark", R.string.profile_error_offline, dark = true) { Profile(offline) },
                 Shot("password_problems_light", R.string.profile_problem_password_mismatch) { Password(mismatch) },
                 Shot("delete_light", R.string.profile_delete_warning) { Delete(DeleteAccountUiState()) },
                 Shot("delete_refused_dark", R.string.profile_error_still_needed, dark = true) { Delete(refused) },

@@ -12,6 +12,7 @@
     <string name="profile_save">Save changes</string>
     <string name="profile_saved">Your changes are saved.</string>
     <string name="profile_retry">Try again</string>
+    <string name="profile_loading">Loading your profile</string>
     <string name="profile_sign_out">Sign out</string>
 
     <string name="profile_organisation_title">Organisation</string>
@@ -42,6 +43,7 @@
     <string name="profile_error_forbidden">You don\'t have access to this. Your organisation\'s account may not be active.</string>
     <string name="profile_error_check_details">The server didn\'t accept these details. Check them and try again.</string>
     <string name="profile_error_wrong_password">That wasn\'t accepted. Check your current password.</string>
-    <string name="profile_error_still_needed">This account can\'t be deleted yet. If you are the only administrator, add another one first.</string>
+    <string name="profile_error_password_refused">That wasn\'t accepted. Check your current password, or try a different new one.</string>
+    <string name="profile_error_still_needed">This account can\'t be deleted yet. If you are the only administrator, add another one first. A platform administrator can\'t delete their account here.</string>
     <string name="profile_error_unexpected">Something went wrong. Try again.</string>
 </resources>

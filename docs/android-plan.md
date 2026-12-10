@@ -4,15 +4,20 @@ Native Android client (Kotlin + Jetpack Compose) for the existing project and ta
 management system. The NestJS API stays the only backend. The app shows what the API
 returns and never decides a permission or a calculation on its own.
 
-Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes) is on
-branch `fix/backend-android-readiness`, not merged and not yet run against a real Supabase.
-Phase 1 is on `feat/android-foundation`: the build, core modules, theme, checks and CI workflow are
-in. Still open in Phase 1: a run on an emulator, a green CI run, and `GET /app-config`.
+Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes), Phase 1
+(foundation) and the account endpoints Phase 2 needs are merged. Phase 2 (sign in, profile, change
+password, account deletion, sign out, force update, token refresh) is on `feat/android-auth`.
 
-Everything below comes from reading the source. Nothing was run, so the findings
-marked as bugs still need a failing test before they are fixed.
+Still open:
 
----
+- No run on an emulator or a phone yet, so neither Phase 1 nor Phase 2 is done by its own rule.
+- The API does not revoke tokens: signing out or changing the password leaves issued tokens valid,
+  and `POST /auth/refresh` keeps extending them. Needs a backend change of its own.
+- `POST /auth/delete-account` removes the profile before the sign-in, so a failure in between leaves
+  a sign-in nobody can remove. A database error while checking a token answers 401, which signs the
+  user out.
+- App, lower priority: no retry for the organisation card alone, Keystore work on the main thread,
+  no `FLAG_SECURE` decision.
 
 ## 1. The system today
 

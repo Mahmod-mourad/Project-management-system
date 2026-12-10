@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,9 +43,16 @@ internal fun ProfileScreenContent(
     onDeleteAccount: () -> Unit,
 ) = FormScreen(title = R.string.profile_title) {
     when (val content = state.content) {
-        ProfileContent.Loading -> CircularProgressIndicator()
+        ProfileContent.Loading -> {
+            val loading = stringResource(R.string.profile_loading)
+            CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
+        }
         is ProfileContent.Failed -> {
-            Text(stringResource(content.message), color = MaterialTheme.colorScheme.error)
+            Text(
+                text = stringResource(content.message),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
             OutlinedButton(onClick = { onEvent(ProfileEvent.Retry) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.profile_retry))
             }

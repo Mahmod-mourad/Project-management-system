@@ -53,8 +53,11 @@ internal class ChangePasswordViewModel
                     when (result) {
                         // The passwords leave memory as soon as they've done their job.
                         is Result.Success ->
-                            ChangePasswordUiState(status = FormStatus.Done(R.string.profile_password_changed))
-                        is Result.Failure -> it.copy(status = FormStatus.Failed(result.error.passwordMessage()))
+                            ChangePasswordUiState(
+                                status = FormStatus.Done(R.string.profile_password_changed),
+                                failedChecks = it.failedChecks,
+                            )
+                        is Result.Failure -> it.copy(status = FormStatus.Failed(result.error.changePasswordMessage()))
                     }
                 }
             }

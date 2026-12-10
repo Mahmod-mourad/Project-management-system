@@ -17,7 +17,7 @@ import javax.inject.Inject
  * drops the header itself if the API redirects to another host.
  *
  * A 401 from the API on a call that sent a token means the server no longer
- * accepts it (expired after a day, or revoked), so the session ends. Calls
+ * accepts it (it expired, or the account is gone), so the session ends. Calls
  * marked [Unauthenticated] send no token and never end a session.
  *
  * While the session is still Loading nothing is sent; the app's navigation

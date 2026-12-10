@@ -1,5 +1,6 @@
 package com.rafqio.projects.feature.profile.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,7 +36,9 @@ internal fun ChangePasswordContent(
     state: ChangePasswordUiState,
     onEvent: (ChangePasswordEvent) -> Unit,
     onBack: () -> Unit,
-) = FormScreen(title = R.string.profile_change_password, onBack = onBack) {
+) = FormScreen(title = R.string.profile_change_password, onBack = onBack, backEnabled = !state.status.isBusy) {
+    // Leaving wouldn't stop a request already sent, only hide how it ended.
+    BackHandler(enabled = state.status.isBusy) {}
     PasswordFields(state, onEvent)
     SubmitArea(state.status, R.string.profile_change_password) { onEvent(ChangePasswordEvent.Submit) }
 }

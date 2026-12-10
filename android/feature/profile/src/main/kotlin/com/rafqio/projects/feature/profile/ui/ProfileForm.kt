@@ -10,13 +10,17 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import com.rafqio.projects.core.designsystem.FocusFirstProblem
 import com.rafqio.projects.core.designsystem.FormTextField
 import com.rafqio.projects.core.designsystem.Spacing
 import com.rafqio.projects.core.designsystem.SubmitArea
@@ -31,6 +35,8 @@ internal fun ProfileForm(
     onEvent: (ProfileEvent) -> Unit,
 ) {
     val editable = !form.status.isBusy
+    val nameFocus = remember { FocusRequester() }
+    FocusFirstProblem(form.failedChecks, listOf((if (form.nameMissing) true else null) to nameFocus))
     // Email and role are the administrator's to change, so they are text, not fields.
     ReadOnly(R.string.profile_email_label, form.email)
     ReadOnly(R.string.profile_role_label, roleName(form.role))
@@ -40,6 +46,7 @@ internal fun ProfileForm(
         problem = if (form.nameMissing) stringResource(R.string.profile_problem_name_required) else null,
         enabled = editable,
         onChange = { onEvent(ProfileEvent.NameChanged(it)) },
+        modifier = Modifier.focusRequester(nameFocus),
         autofill = ContentType.PersonFullName,
     )
     FormTextField(

@@ -69,7 +69,7 @@ internal class TaskFormViewModel
                                 projects = result.value.projects,
                                 people = result.value.people,
                             )
-                        is Result.Failure -> it.copy(loadError = result.error.tasksMessage())
+                        is Result.Failure -> it.copy(loadError = result.error.formMessage())
                     }
                 }
             }
@@ -107,7 +107,7 @@ internal class TaskFormViewModel
                     // Stays busy: the screen is on its way out.
                     is Result.Success -> savedChannel.send(Unit)
                     is Result.Failure ->
-                        mutableState.update { it.copy(status = FormStatus.Failed(result.error.saveMessage())) }
+                        mutableState.update { it.copy(status = FormStatus.Failed(result.error.formMessage())) }
                 }
             }
         }
@@ -123,7 +123,7 @@ internal class TaskFormViewModel
             return false
         }
 
-        private fun AppError.saveMessage(): Int =
+        private fun AppError.formMessage(): Int =
             when (this) {
                 is AppError.Validation, is AppError.Conflict -> R.string.tasks_error_refused
                 AppError.NotFound -> R.string.tasks_error_gone

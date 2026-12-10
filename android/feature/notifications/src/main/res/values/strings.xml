@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">Nothing yet.</string>
+    <string name="notifications_unread">New</string>
+    <string name="notifications_mark_all">Mark all as read</string>
+    <string name="notifications_load_more">Load more</string>
+</resources>

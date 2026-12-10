@@ -41,6 +41,9 @@ fun NavGraphBuilder.projectsScreens(
     }
 }
 
+/** One project, for a screen in another feature that names it. */
+fun NavController.openProject(projectId: String) = navigate(ProjectDetailRoute(projectId)) { launchSingleTop = true }
+
 /** A second tap while the first screen is still opening is ignored. */
 private fun NavBackStackEntry.ifResumed(go: () -> Unit) {
     if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) go()

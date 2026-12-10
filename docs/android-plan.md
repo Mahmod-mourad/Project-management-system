@@ -6,17 +6,31 @@ returns and never decides a permission or a calculation on its own.
 
 Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes), Phase 1
 (foundation), Phase 2 (sign in, profile, account) and Phase 3 (lists, project detail, dashboard,
-offline copies) and Phase 4 (create and edit tasks and projects) are merged. Phase 5 (the
-notification list, opening what each one is about) is on `feat/android-notifications`; push stays
-after launch (D6). Before this app version ships, the deployed API needs PR #13, or every new task
-and project is refused, and should have `fix/api-notification-pages`, which pages `/notifications`.
+offline copies), Phase 4 (create and edit tasks and projects) and Phase 5 (notifications; push stays
+after launch, D6) are merged. Phase 6 is partly done on `feat/android-release`: the R8 release
+build was run on an emulator (every flow, process death, change password, delete account), cold start
+about 0.3 s there, a launcher icon of its own, clearer secondary buttons, touch targets and labels
+checked on every screen.
+
+Phase 6 still needs, and only the owner can give:
+
+- The API deployed on HTTPS (D7), with everything on `main`. The release run above used a temporary
+  local build pointed at an `http` API; it has never talked to an HTTPS server.
+- A run on a real phone, including TalkBack, which the emulator image does not have.
+- A logo, if there is one. The icon is a placeholder checklist (the web's `icon.svg` is the v0 logo).
+
+The release check (2026-12-10) says not ready to ship: besides the list above, nothing signs the
+release yet and the app links to no privacy policy (both Phase 7, they need the owner's key and
+URL). A store bundle is built with
+`./gradlew :app:bundleRelease -Pprojects.apiBaseUrl=https://host/api/v1/` and refuses to build
+without that URL.
 
 Paging 3 is not used: its types would leak into the plain-Kotlin domain layer, so lists load the
 next page with `limit` and `offset`.
 
 Still open:
 
-- Not run on a real phone. Change password and account deletion not tried on the emulator.
+- No crash reporting. It needs a library, so it needs a decision.
 - From sections 3 and 4, in no phase yet: an all-tasks view with status tabs, avatars, an offline
   copy of the profile screen, and an unread count on the Alerts tab.
 - The API does not revoke tokens: signing out or changing the password leaves issued tokens valid,

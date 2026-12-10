@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A car seen from the side, inside the adaptive icon's 66 dp safe zone. -->
+<!-- A checklist, inside the adaptive icon's 66 dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M41,48 L46,39 Q47.5,36.5 50.5,36.5 L59.5,36.5 Q62.5,36.5 64,39 L69,48 Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M30,53 Q30,48 35,48 L73,48 Q78,48 78,53 L78,61 Q78,64 75,64 L33,64 Q30,64 30,61 Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M34,64 A6,6 0 1,0 46,64 A6,6 0 1,0 34,64 Z M62,64 A6,6 0 1,0 74,64 A6,6 0 1,0 62,64 Z" />
+        android:pathData="M33,42 L39,48 L49,36 M58,43 L75,43 M33,66 L39,72 L49,60 M58,67 L75,67"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.5" />
 </vector>

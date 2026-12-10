@@ -1,0 +1,31 @@
+import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalog
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+
+/** The SDK levels and bytecode target every module shares. */
+internal object Sdk {
+    const val COMPILE = 37
+
+    // Compose 1.13 needs the 37.1 platform (Android's minor API level).
+    const val COMPILE_MINOR = 1
+    const val TARGET = 37
+    const val MIN = 26
+    const val JVM = 17
+}
+
+internal val Project.libs: VersionCatalog
+    get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+/** Java 17 bytecode, and a compiler warning is an error: it is the cheapest bug report there is. */
+internal fun Project.configureKotlin() {
+    tasks.withType<KotlinJvmCompile>().configureEach {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+            allWarningsAsErrors.set(true)
+        }
+    }
+}

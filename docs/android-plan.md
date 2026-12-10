@@ -6,6 +6,8 @@ returns and never decides a permission or a calculation on its own.
 
 Status: **plan approved with every recommendation in section 8.** Phase B (backend fixes) is on
 branch `fix/backend-android-readiness`, not merged and not yet run against a real Supabase.
+Phase 1 is on `feat/android-foundation`: the build, core modules, theme, checks and CI workflow are
+in. Still open in Phase 1: a run on an emulator, a green CI run, and `GET /app-config`.
 
 Everything below comes from reading the source. Nothing was run, so the findings
 marked as bugs still need a failing test before they are fixed.

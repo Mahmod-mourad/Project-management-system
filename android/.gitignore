@@ -1,0 +1,15 @@
+build/
+.gradle/
+.kotlin/
+.cxx/
+captures/
+*.iml
+.idea/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+bin/
+
+# Claude Code setup, local to each machine.
+.claude/

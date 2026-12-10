@@ -4,3 +4,4 @@ coverage
 backend/node_modules
 *.tsbuildinfo
 .git
+android

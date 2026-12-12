@@ -36,7 +36,8 @@ internal class ProfileRepositoryImpl
         override suspend fun changePassword(
             current: String,
             new: String,
-        ): Result<Unit, AppError> = apiCall { api.changePassword(ChangePasswordRequest(current, new)) }
+        ): Result<String?, AppError> =
+            apiCall { api.changePassword(ChangePasswordRequest(current, new)) }.map { it.accessToken }
 
         override suspend fun deleteAccount(password: String): Result<Unit, AppError> =
             apiCall { api.deleteAccount(DeleteAccountRequest(password)) }

@@ -40,6 +40,8 @@ Still open:
   Profile pictures cannot be set until there is somewhere trusted to keep them.
 - A member can change their own profile email to any unused address, and learn from the refusal
   that a colleague has one. The web's profile form sends it, so closing this changes the web too.
+- Changing the password: a request the app already has in flight can be refused just before the new
+  token is stored, which signs the user out. They sign in again with the new password.
 - Any member can create a task assigned to a colleague, so can write the text of that colleague's
   notifications, as often as they like. A notification socket already open stays open after its
   session ends (it sends nothing today).

@@ -82,11 +82,19 @@ class ProfileRepositoryImplTest {
         runTest {
             reply("""{"message":"ok"}""", code = 201)
 
-            assertEquals(Result.Success(Unit), repository().changePassword("old-pass", "new-pass"))
+            assertEquals(Result.Success(null), repository().changePassword("old-pass", "new-pass"))
             assertEquals(
                 """POST /auth/change-password {"current_password":"old-pass","new_password":"new-pass"}""",
                 sent(),
             )
+        }
+
+    @Test
+    fun `a password change hands back the token that replaces the ended one`() =
+        runTest {
+            reply("""{"message":"Password changed","access_token":"jwt-2"}""", code = 201)
+
+            assertEquals(Result.Success("jwt-2"), repository().changePassword("old-pass", "new-pass"))
         }
 
     @Test

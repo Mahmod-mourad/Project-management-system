@@ -13,10 +13,11 @@ internal interface ProfileRepository {
         edit: ProfileEdit,
     ): Result<Profile, AppError>
 
+    /** On success, the token that replaces the current one; null if the server sent none. */
     suspend fun changePassword(
         current: String,
         new: String,
-    ): Result<Unit, AppError>
+    ): Result<String?, AppError>
 
     suspend fun deleteAccount(password: String): Result<Unit, AppError>
 

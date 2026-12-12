@@ -31,7 +31,7 @@ internal interface ProfileApi {
     @POST("auth/change-password")
     suspend fun changePassword(
         @Body body: ChangePasswordRequest,
-    )
+    ): ChangePasswordResponse
 
     @POST("auth/delete-account")
     suspend fun deleteAccount(
@@ -82,6 +82,14 @@ internal data class ChangePasswordRequest(
     @SerialName("new_password") val newPassword: String,
 ) {
     override fun toString() = "ChangePasswordRequest"
+}
+
+/** The server ends every session on a change, so it sends this one a new token. */
+@Serializable
+internal data class ChangePasswordResponse(
+    @SerialName("access_token") val accessToken: String? = null,
+) {
+    override fun toString() = "ChangePasswordResponse"
 }
 
 @Serializable

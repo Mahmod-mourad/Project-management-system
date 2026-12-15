@@ -1,5 +1,11 @@
-import { Injectable, type CanActivate, type ExecutionContext, ForbiddenException, UnauthorizedException } from "@nestjs/common"
-import { SupabaseService } from "../services/supabase.service"
+import {
+  Injectable,
+  type CanActivate,
+  type ExecutionContext,
+  ForbiddenException,
+  UnauthorizedException,
+} from "@nestjs/common"
+import { SupabaseService } from "../../supabase/supabase.service"
 
 /**
  * Resolves the tenant named by the x-tenant-id header and confirms the caller

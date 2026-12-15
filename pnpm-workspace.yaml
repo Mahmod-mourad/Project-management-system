@@ -10,3 +10,24 @@ allowBuilds:
   bcrypt: true
   sharp: true
   unrs-resolver: true
+
+# Transitive packages pinned to patched releases (pnpm audit --prod). Each range
+# keeps the major the dependent already used, except where noted. Drop an entry
+# once its parent package ships the fix itself.
+overrides:
+  tar: ">=7.5.21"           # 6.x -> 7.x: only used by bcrypt's install-time prebuilt download
+  multer: ">=2.5.0 <3"
+  brace-expansion@1: ">=1.1.21 <2"
+  js-yaml@4: ">=4.3.2 <5"
+  postcss@8: ">=8.5.23 <9"
+  qs@6: ">=6.16.1 <7"
+  lodash@4: ">=4.17.24 <5"
+  nanoid@3: ">=3.3.18 <4"
+  engine.io@6: ">=6.6.13 <7"
+  ws@8: ">=8.23.0 <9"
+  body-parser@1: ">=1.20.9 <2"
+  browserslist@4: ">=4.28.7 <5"
+  socket.io-parser@4: ">=4.2.7 <5"
+  source-map-js@1: ">=1.2.2 <2"
+  proxy-addr@2: ">=2.0.8 <3"
+  file-type: ">=21.3.2"

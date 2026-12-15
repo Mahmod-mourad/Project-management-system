@@ -34,7 +34,7 @@ export class AuthService {
     }
 
     // Get user profile
-    const { data: profile, error: profileError } = await this.supabaseService.client
+    const { data: profile, error: profileError } = await this.supabaseService.admin
       .from("profiles")
       .select("*")
       .eq("id", authData.user.id)
@@ -63,7 +63,7 @@ export class AuthService {
   }
 
   async validateUser(userId: string) {
-    const { data: profile, error } = await this.supabaseService.client
+    const { data: profile, error } = await this.supabaseService.admin
       .from("profiles")
       .select("*")
       .eq("id", userId)
@@ -94,7 +94,7 @@ export class AuthService {
     const profile = await this.validateUser(userId)
     const token_version = (profile.token_version ?? 0) + 1
 
-    const { error } = await this.supabaseService.client.from("profiles").update({ token_version }).eq("id", userId)
+    const { error } = await this.supabaseService.admin.from("profiles").update({ token_version }).eq("id", userId)
     if (error) throw error
 
     return this.sign({ ...profile, token_version })
@@ -125,7 +125,7 @@ export class AuthService {
   private async assertTenantActive(profile: { tenant_id: string; is_platform_admin?: boolean }) {
     if (profile.is_platform_admin) return
 
-    const { data: tenant, error } = await this.supabaseService.client
+    const { data: tenant, error } = await this.supabaseService.admin
       .from("tenants")
       .select("status")
       .eq("id", profile.tenant_id)

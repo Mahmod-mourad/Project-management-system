@@ -21,19 +21,48 @@ row. A session that does not say who it is sees and changes nothing.
 cannot read another tenant's rows, change them, insert into another tenant, or
 move one of its own rows across.
 
-## What is not done
+## How the API uses it
 
-The API still connects as `service_role`, so layer 3 does not protect the API's
-own queries yet; it protects every other path (`anon`/`authenticated` keys, a
-future reporting role, an accidental exposure). Making a missed `.eq("tenant_id")`
-fail safe in the API itself means running each request as a role that obeys the
-policies with the tenant set for that request. PostgREST through supabase-js
-cannot open a transaction to `SET LOCAL`, so that needs either a per-request
-signed token that PostgREST verifies, or a direct database connection with a
-transaction per request. It changes how the backend talks to the database and
-is left as a separate decision.
+`SupabaseService` has two connections:
+
+- `client`, used by nearly every service. After `TenantGuard` has checked the
+  caller against the tenant it creates a short-lived token (`role =
+  authenticated`, `sub` = user, `tenant_id`) signed with `SUPABASE_JWT_SECRET`,
+  and `DatabaseScopeInterceptor` runs the handler with a client that sends it.
+  PostgREST verifies the token and runs the query as `authenticated`, so the
+  policies apply. A query that forgets `.eq("tenant_id")` still only sees the
+  caller's tenant. Outside a tenant request `client` throws rather than falling
+  back to the service role.
+- `admin`, the service role, which bypasses row level security. It is used only
+  where there is no single tenant: signing in, authenticating a token (the
+  profile lookup), the Supabase auth admin API, the platform administrator's
+  tenant management, and `TenantGuard`'s own tenant lookup.
+
+Without `SUPABASE_JWT_SECRET` and `SUPABASE_ANON_KEY` the API runs everything
+as the service role (as before), logs a warning at start-up, and the database
+does not enforce anything for it. Those two values have to be set in each
+deployment for layer 3 to be active; setting them is the one operational step
+this change needs. `scripts/09-authenticated-role-grants.sql` gives the
+`authenticated` role the table privileges it needs.
+
+The token lives for two minutes, so a request that outlasts it fails closed.
+
+## What is still not covered
+
+- A deployment without the two environment variables above.
+- The `admin` paths: they are few and listed above, and are still filtered by
+  `tenant_id` in code where a tenant is involved.
+- Realtime: the socket gateway authenticates through `admin` and joins rooms by
+  the verified token's tenant; it does not query tenant tables as the user.
 
 ## Tests
+
+`backend/test/rls.integration.spec.ts` runs the real API against PostgreSQL 16 and
+PostgREST in the `Row level security` CI job. Besides the HTTP flows it runs
+queries that deliberately have no tenant filter (a read, an update, a delete and
+an insert into another tenant) and asserts the database still confines them. It
+fails when `SUPABASE_JWT_SECRET` is unset, which shows what enforces the
+isolation.
 
 `.github/check-tenant-isolation.sql` runs in the `Database schema` CI job, after
 the scripts have been applied twice. It creates a role that does not bypass row

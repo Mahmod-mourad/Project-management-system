@@ -1,10 +1,10 @@
 {
   "name": "erp-backend",
   "version": "0.0.1",
-  "description": "ERP System Backend with NestJS and Supabase",
-  "author": "ERP Team",
+  "description": "Project Management System API (NestJS and Supabase)",
+  "author": "Mahmoud Mourad",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",

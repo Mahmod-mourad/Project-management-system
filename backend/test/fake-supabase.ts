@@ -207,7 +207,9 @@ class Query implements PromiseLike<Result> {
     this.db.writes.push({ table: this.table, op: this.op, values: this.values })
 
     if (this.op === "insert") {
-      const taken = ([] as Row[]).concat(this.values as Row[]).some((row) => row.id && rows.some((r) => r.id === row.id))
+      const taken = ([] as Row[])
+        .concat(this.values as Row[])
+        .some((row) => row.id && rows.some((r) => r.id === row.id))
       if (taken) return { data: null, error: { code: "23505", message: "duplicate key" } }
       const added = ([] as Row[]).concat(this.values as Row[]).map((row) => ({ id: this.db.newId(), ...row }))
       rows.push(...added)

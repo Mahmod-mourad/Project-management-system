@@ -17,11 +17,13 @@ export class TaskService {
   async findAll(tenantId: string, { project_id, assignee_id, status, q, limit, offset = 0 }: TaskQueryDto = {}) {
     let query = this.supabaseService.client
       .from("tasks")
-      .select(`
+      .select(
+        `
         *,
         project:projects(id, name),
         assignee:profiles!tasks_assignee_id_fkey(id, full_name, email)
-      `)
+      `,
+      )
       .eq("tenant_id", tenantId)
 
     if (project_id) query = query.eq("project_id", project_id)
@@ -42,11 +44,13 @@ export class TaskService {
   async findOne(tenantId: string, id: string) {
     const { data, error } = await this.supabaseService.client
       .from("tasks")
-      .select(`
+      .select(
+        `
         *,
         project:projects(id, name),
         assignee:profiles!tasks_assignee_id_fkey(id, full_name, email, avatar_url)
-      `)
+      `,
+      )
       .eq("tenant_id", tenantId)
       .eq("id", id)
       .single()

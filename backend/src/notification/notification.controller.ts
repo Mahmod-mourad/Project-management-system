@@ -22,20 +22,20 @@ export class NotificationController {
   constructor(private readonly notificationService: NotificationService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get all notifications for current user' })
+  @ApiOperation({ summary: "Get all notifications for current user" })
   findAll(@Request() req: AuthenticatedRequest, @Query() page: PageDto) {
-    return this.notificationService.findAll(req.user.tenant_id, req.user.id, page);
+    return this.notificationService.findAll(req.user.tenant_id, req.user.id, page)
   }
 
   @Patch(":id/read")
   @ApiOperation({ summary: "Mark notification as read" })
-  markAsRead(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  markAsRead(@Param("id") id: string, @Request() req: AuthenticatedRequest) {
     return this.notificationService.markAsRead(req.user.tenant_id, req.user.id, id)
   }
 
-  @Post('mark-all-read')
-  @ApiOperation({ summary: 'Mark all notifications as read' })
+  @Post("mark-all-read")
+  @ApiOperation({ summary: "Mark all notifications as read" })
   markAllAsRead(@Request() req: AuthenticatedRequest) {
-    return this.notificationService.markAllAsRead(req.user.tenant_id, req.user.id);
+    return this.notificationService.markAllAsRead(req.user.tenant_id, req.user.id)
   }
 }

@@ -16,13 +16,7 @@ import { UserController } from "./user/user.controller"
  * compiler nor the existing unit tests noticed.
  */
 
-const CONTROLLERS = [
-  AuthController,
-  ProjectController,
-  TaskController,
-  TenantController,
-  UserController,
-]
+const CONTROLLERS = [AuthController, ProjectController, TaskController, TenantController, UserController]
 
 /** Reads the parameter decorators Nest recorded for one handler. */
 function paramTypesFor(prototype: Record<string, unknown>, method: string): number[] {
@@ -90,16 +84,11 @@ describe("application bootstrap", () => {
   })
 
   it("validates the login body instead of receiving undefined", async () => {
-    const response = await request(app.getHttpServer())
-      .post("/api/v1/auth/login")
-      .send({})
-      .expect(400)
+    const response = await request(app.getHttpServer()).post("/api/v1/auth/login").send({}).expect(400)
 
     // Reaching validation at all proves the body is being injected. Before the
     // fix the DTO arrived as undefined and nothing was checked.
-    expect(response.body.message).toEqual(
-      expect.arrayContaining([expect.stringContaining("email")]),
-    )
+    expect(response.body.message).toEqual(expect.arrayContaining([expect.stringContaining("email")]))
   })
 
   it("rejects an unauthenticated request to a tenant-scoped route", async () => {

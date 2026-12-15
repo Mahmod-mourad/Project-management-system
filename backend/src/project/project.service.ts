@@ -31,13 +31,15 @@ export class ProjectService {
   async findAll(tenantId: string, { status, q, limit, offset = 0 }: ProjectQueryDto = {}) {
     let query = this.supabaseService.client
       .from("projects")
-      .select(`
+      .select(
+        `
         *,
         tasks:tasks(count),
         team_members:project_members(
           user:profiles(id, full_name, email)
         )
-      `)
+      `,
+      )
       .eq("tenant_id", tenantId)
 
     if (status) query = query.eq("status", status)
@@ -56,13 +58,15 @@ export class ProjectService {
   async findOne(tenantId: string, id: string) {
     const { data, error } = await this.supabaseService.client
       .from("projects")
-      .select(`
+      .select(
+        `
         *,
         tasks:tasks(*),
         team_members:project_members(
           user:profiles(id, full_name, email, avatar_url)
         )
-      `)
+      `,
+      )
       .eq("tenant_id", tenantId)
       .eq("id", id)
       // A task row left pointing here from another tenant is not shown.

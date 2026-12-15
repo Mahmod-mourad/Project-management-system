@@ -77,8 +77,12 @@ describe("writes that a phone can safely repeat", () => {
     ["tasks", { title: "Call the client" }, { title: "Call the client today" }],
     ["projects", { name: "Launch" }, { name: "Launch v2" }],
   ])("sending the same new %s twice leaves one, with the latest values", async (table, first, second) => {
-    await call("post", `/${table}`).send({ id: NEW, ...first }).expect(201)
-    const { body } = await call("post", `/${table}`).send({ id: NEW, ...second }).expect(201)
+    await call("post", `/${table}`)
+      .send({ id: NEW, ...first })
+      .expect(201)
+    const { body } = await call("post", `/${table}`)
+      .send({ id: NEW, ...second })
+      .expect(201)
 
     expect(named(table, NEW)).toHaveLength(1)
     expect(body).toMatchObject({ id: NEW, ...second })
@@ -103,13 +107,17 @@ describe("writes that a phone can safely repeat", () => {
   it("keeps the old team when adding the new one fails", async () => {
     db.failNextWrite("project_members", OUTAGE, "insert")
 
-    await call("patch", `/projects/${PROJECT}`).send({ team_member_ids: [COLLEAGUE] }).expect(500)
+    await call("patch", `/projects/${PROJECT}`)
+      .send({ team_member_ids: [COLLEAGUE] })
+      .expect(500)
 
     expect(team()).toEqual([ME])
   })
 
   it("sets the team to exactly the people named", async () => {
-    await call("patch", `/projects/${PROJECT}`).send({ team_member_ids: [COLLEAGUE] }).expect(200)
+    await call("patch", `/projects/${PROJECT}`)
+      .send({ team_member_ids: [COLLEAGUE] })
+      .expect(200)
     expect(team()).toEqual([COLLEAGUE])
 
     await call("patch", `/projects/${PROJECT}`).send({ team_member_ids: [] }).expect(200)

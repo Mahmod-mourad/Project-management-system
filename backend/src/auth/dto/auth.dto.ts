@@ -12,7 +12,6 @@ export class LoginDto {
   password: string
 }
 
-
 export class ChangePasswordDto {
   @ApiProperty()
   @IsString()

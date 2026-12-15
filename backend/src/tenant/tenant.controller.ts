@@ -62,14 +62,14 @@ export class TenantController {
 
   @Get(":id")
   @ApiOperation({ summary: "Get a tenant, if you belong to it or administer the platform" })
-  findOne(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+  findOne(@Param("id", ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     this.assertMayRead(req, id)
     return this.tenantService.findOne(id)
   }
 
   @Get(":id/stats")
   @ApiOperation({ summary: "Get tenant statistics, if you belong to it or administer the platform" })
-  getStats(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+  getStats(@Param("id", ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     this.assertMayRead(req, id)
     return this.tenantService.getTenantStats(id)
   }
@@ -77,14 +77,14 @@ export class TenantController {
   @Patch(":id")
   @UseGuards(PlatformAdminGuard)
   @ApiOperation({ summary: "Update a tenant (platform administrators only)" })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() updateTenantDto: UpdateTenantDto) {
+  update(@Param("id", ParseUUIDPipe) id: string, @Body() updateTenantDto: UpdateTenantDto) {
     return this.tenantService.update(id, updateTenantDto)
   }
 
   @Delete(":id")
   @UseGuards(PlatformAdminGuard)
   @ApiOperation({ summary: "Delete a tenant (platform administrators only)" })
-  remove(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+  remove(@Param("id", ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     // Deleting the tenant you are signed in to cascades away your own profile
     // mid-request. It is always a mistake, so it is refused rather than handled.
     if (req.user.tenant_id === id) {

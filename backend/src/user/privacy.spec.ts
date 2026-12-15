@@ -34,7 +34,12 @@ describe("who sees a colleague's contact details", () => {
     db = new FakeSupabase()
     db.tables = {
       tenants: [{ id: TENANT, status: "active" }],
-      profiles: [person(ADMIN, "admin"), person(MANAGER, "manager"), person(MEMBER, "member"), person(COLLEAGUE, "member")],
+      profiles: [
+        person(ADMIN, "admin"),
+        person(MANAGER, "manager"),
+        person(MEMBER, "member"),
+        person(COLLEAGUE, "member"),
+      ],
       projects: [{ id: PROJECT, tenant_id: TENANT, team_members: [{ user: embedded() }] }],
       tasks: [{ id: TASK, tenant_id: TENANT, assignee: embedded() }],
     }

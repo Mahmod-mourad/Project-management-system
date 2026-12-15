@@ -35,7 +35,10 @@ export class DashboardService {
   }
 
   private rows(table: "projects" | "tasks", tenantId: string) {
-    return this.supabaseService.client.from(table).select("id", { count: "exact", head: true }).eq("tenant_id", tenantId)
+    return this.supabaseService.client
+      .from(table)
+      .select("id", { count: "exact", head: true })
+      .eq("tenant_id", tenantId)
   }
 
   private openTasks(tenantId: string) {

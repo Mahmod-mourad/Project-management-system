@@ -99,7 +99,9 @@ describe("access control over HTTP", () => {
       ["project_id", THEIR_PROJECT],
       ["assignee_id", OUTSIDER],
     ])("refuses a new task whose %s belongs elsewhere", async (field, value) => {
-      await as(ADMIN).post("/tasks", { title: "Probe", [field]: value }).expect(400)
+      await as(ADMIN)
+        .post("/tasks", { title: "Probe", [field]: value })
+        .expect(400)
 
       expect(db.writes).toEqual([])
     })
@@ -108,7 +110,9 @@ describe("access control over HTTP", () => {
       ["project_id", THEIR_PROJECT],
       ["assignee_id", OUTSIDER],
     ])("refuses moving a task to a foreign %s", async (field, value) => {
-      await as(ADMIN).patch(`/tasks/${OUR_TASK}`, { [field]: value }).expect(400)
+      await as(ADMIN)
+        .patch(`/tasks/${OUR_TASK}`, { [field]: value })
+        .expect(400)
 
       expect(db.writes).toEqual([])
     })
@@ -189,18 +193,26 @@ describe("access control over HTTP", () => {
     })
 
     it("answers 404 when updating something that is not there", async () => {
-      await as(ADMIN).patch(`/tasks/${id(999)}`, { title: "x" }).expect(404)
-      await as(ADMIN).patch(`/projects/${id(999)}`, { name: "x" }).expect(404)
+      await as(ADMIN)
+        .patch(`/tasks/${id(999)}`, { title: "x" })
+        .expect(404)
+      await as(ADMIN)
+        .patch(`/projects/${id(999)}`, { name: "x" })
+        .expect(404)
     })
 
     it("changes only the team when that is all the request holds", async () => {
-      await as(ADMIN).patch(`/projects/${OUR_PROJECT}`, { team_member_ids: [MEMBER] }).expect(200)
+      await as(ADMIN)
+        .patch(`/projects/${OUR_PROJECT}`, { team_member_ids: [MEMBER] })
+        .expect(200)
 
       expect(db.tables.project_members).toEqual([expect.objectContaining({ user_id: MEMBER })])
     })
 
     it("answers 404 for the team of a foreign project, and writes nothing", async () => {
-      await as(ADMIN).patch(`/projects/${THEIR_PROJECT}`, { team_member_ids: [MEMBER] }).expect(404)
+      await as(ADMIN)
+        .patch(`/projects/${THEIR_PROJECT}`, { team_member_ids: [MEMBER] })
+        .expect(404)
 
       expect(db.writes).toEqual([])
     })

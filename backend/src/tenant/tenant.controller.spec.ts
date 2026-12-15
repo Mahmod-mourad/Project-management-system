@@ -21,8 +21,7 @@ describe("TenantController authorization", () => {
 
   const controller = new TenantController(service)
 
-  const request = (user: { id: string; tenant_id: string; is_platform_admin?: boolean }) =>
-    ({ user }) as never
+  const request = (user: { id: string; tenant_id: string; is_platform_admin?: boolean }) => ({ user }) as never
 
   beforeEach(() => jest.clearAllMocks())
 

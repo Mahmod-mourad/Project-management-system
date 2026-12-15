@@ -76,10 +76,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # This step could not have existed before: the package had no ESLint
-      # config, so the lint script errored out saying every file was ignored.
+      # lint:check does not pass --fix. The `lint` script rewrites files, which
+      # in CI would hide the problems it fixed instead of failing on them.
       - name: Lint
-        run: pnpm --filter erp-backend lint
+        run: pnpm --filter erp-backend lint:check
+
+      - name: Format check
+        run: pnpm --filter erp-backend format:check
 
       - name: Build
         run: pnpm --filter erp-backend build

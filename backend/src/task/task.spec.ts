@@ -94,7 +94,9 @@ describe("task lifecycle over HTTP", () => {
       ["project_id", THEIR_PROJECT],
       ["assignee_id", FOREIGN_USER],
     ])("rejects a %s that belongs to another tenant", async (field, value) => {
-      await call("post", "/tasks").send({ title: "x", [field]: value }).expect(400)
+      await call("post", "/tasks")
+        .send({ title: "x", [field]: value })
+        .expect(400)
       expect(db.writes).toEqual([])
     })
   })

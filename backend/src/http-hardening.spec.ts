@@ -40,7 +40,9 @@ describe("HTTP hardening", () => {
   const touched = ["NODE_ENV", "ENABLE_SWAGGER", "THROTTLE_LIMIT"]
   const saved: Record<string, string | undefined> = {}
   beforeAll(() => touched.forEach((key) => (saved[key] = process.env[key])))
-  afterEach(() => touched.forEach((key) => (saved[key] === undefined ? delete process.env[key] : (process.env[key] = saved[key]))))
+  afterEach(() =>
+    touched.forEach((key) => (saved[key] === undefined ? delete process.env[key] : (process.env[key] = saved[key]))),
+  )
 
   describe("security headers", () => {
     it("sets helmet headers and hides the framework", async () => {
@@ -110,7 +112,9 @@ describe("HTTP hardening", () => {
       const server = request(app.getHttpServer())
       const statuses: number[] = []
       for (let n = 0; n < 25; n++) {
-        statuses.push((await server.post("/api/v1/auth/login").send({ email: `u${n}@example.com`, password: "x" })).status)
+        statuses.push(
+          (await server.post("/api/v1/auth/login").send({ email: `u${n}@example.com`, password: "x" })).status,
+        )
       }
       expect(statuses).toContain(429)
       // not the per-account guard: every attempt used a different email

@@ -5,7 +5,7 @@ import {
   ForbiddenException,
   UnauthorizedException,
 } from "@nestjs/common"
-import { SupabaseService } from "../services/supabase.service"
+import { SupabaseService } from "../../supabase/supabase.service"
 
 /**
  * Resolves the tenant named by the x-tenant-id header and confirms the caller

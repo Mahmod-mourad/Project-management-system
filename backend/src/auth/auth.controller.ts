@@ -1,4 +1,5 @@
 import { Body, Controller, Post, UseGuards, Get, Request } from "@nestjs/common"
+import { Throttle } from "@nestjs/throttler"
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger"
 import { AccountService } from "./account.service"
 import { AuthService, type SessionProfile } from "./auth.service"
@@ -26,6 +27,8 @@ export class AuthController {
     private readonly accountService: AccountService,
   ) {}
 
+  // 20 a minute per client on top of the per-account and per-address counts below.
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post("login")
   @UseGuards(LoginRateLimitGuard)
   @ApiOperation({ summary: "Login user" })
@@ -33,6 +36,7 @@ export class AuthController {
     return this.authService.login(loginDto)
   }
 
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post("refresh")
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

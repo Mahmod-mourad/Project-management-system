@@ -10,6 +10,7 @@ import {
   Headers,
   Query,
   UseInterceptors,
+  ParseUUIDPipe,
 } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { ProjectService } from "./project.service"
@@ -44,13 +45,13 @@ export class ProjectController {
 
   @Get(":id")
   @ApiOperation({ summary: "Get project by ID" })
-  findOne(@Param("id") id: string, @Headers("x-tenant-id") tenantId: string) {
+  findOne(@Param("id", ParseUUIDPipe) id: string, @Headers("x-tenant-id") tenantId: string) {
     return this.projectService.findOne(tenantId, id)
   }
 
   @Get(":id/stats")
   @ApiOperation({ summary: "Get project statistics" })
-  getStats(@Param("id") id: string, @Headers("x-tenant-id") tenantId: string) {
+  getStats(@Param("id", ParseUUIDPipe) id: string, @Headers("x-tenant-id") tenantId: string) {
     return this.projectService.getProjectStats(tenantId, id)
   }
 
@@ -58,7 +59,7 @@ export class ProjectController {
   @Roles(...MANAGEMENT_ROLES)
   @ApiOperation({ summary: "Update project" })
   update(
-    @Param("id") id: string,
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() updateProjectDto: UpdateProjectDto,
     @Headers("x-tenant-id") tenantId: string,
   ) {
@@ -68,7 +69,7 @@ export class ProjectController {
   @Delete(":id")
   @Roles(...MANAGEMENT_ROLES)
   @ApiOperation({ summary: "Delete project" })
-  remove(@Param("id") id: string, @Headers("x-tenant-id") tenantId: string) {
+  remove(@Param("id", ParseUUIDPipe) id: string, @Headers("x-tenant-id") tenantId: string) {
     return this.projectService.remove(tenantId, id)
   }
 }

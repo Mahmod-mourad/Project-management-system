@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Param, UseGuards, Request, Query } from "@nestjs/common"
+import { Controller, Get, Post, Patch, Param, UseGuards, Request, Query, ParseUUIDPipe } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { NotificationService } from "./notification.service"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
@@ -29,7 +29,7 @@ export class NotificationController {
 
   @Patch(":id/read")
   @ApiOperation({ summary: "Mark notification as read" })
-  markAsRead(@Param("id") id: string, @Request() req: AuthenticatedRequest) {
+  markAsRead(@Param("id", ParseUUIDPipe) id: string, @Request() req: AuthenticatedRequest) {
     return this.notificationService.markAsRead(req.user.tenant_id, req.user.id, id)
   }
 

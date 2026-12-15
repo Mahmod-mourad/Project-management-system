@@ -17,6 +17,17 @@
 # scripts/ in order, then put its URL and service role key in .env.
 
 services:
+  # Shared counters for the rate limits, so they hold across API instances.
+  redis:
+    image: redis:7-alpine
+    container_name: pms-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   backend:
     build:
       context: .
@@ -31,9 +42,13 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       PORT: 3001
+      REDIS_URL: redis://redis:6379
       FRONTEND_URL: http://localhost:3000
     ports:
       - "3001:3001"
+    depends_on:
+      redis:
+        condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped

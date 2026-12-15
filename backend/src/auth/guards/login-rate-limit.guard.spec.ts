@@ -15,39 +15,49 @@ describe("LoginRateLimitGuard", () => {
     expect(clientNetwork("10.0.0.1")).toBe("10.0.0.1")
   })
 
-  it("stays blocked however many new emails a blocked address sends", () => {
+  it("stays blocked however many new emails a blocked address sends", async () => {
     const guard = new LoginRateLimitGuard()
-    for (let n = 0; n < 100; n++) attempt(guard, "10.0.0.1", `user${n}@example.com`)
+    for (let n = 0; n < 100; n++) await attempt(guard, "10.0.0.1", `user${n}@example.com`)
 
     for (let n = 0; n < 11_000; n++) {
-      expect(() => attempt(guard, "10.0.0.1", `flood${n}@example.com`)).toThrow(HttpException)
+      await expect(attempt(guard, "10.0.0.1", `flood${n}@example.com`)).rejects.toThrow(HttpException)
     }
   })
 
-  it("counts a signed-in user across addresses", () => {
+  it("counts a signed-in user across addresses", async () => {
     const guard = new LoginRateLimitGuard()
     const from = (ip: string) =>
       guard.canActivate({
         switchToHttp: () => ({ getRequest: () => ({ ip, user: { id: "user-1" }, body: {} }) }),
       } as unknown as ExecutionContext)
-    for (let n = 0; n < 10; n++) from(`10.0.0.${n}`)
+    for (let n = 0; n < 10; n++) await from(`10.0.0.${n}`)
 
-    expect(() => from("10.0.1.1")).toThrow(HttpException)
+    await expect(from("10.0.1.1")).rejects.toThrow(HttpException)
   })
 
-  it("does not fail on an email that is not a string", () => {
-    expect(attempt(new LoginRateLimitGuard(), "10.0.0.1", { toString: 1 })).toBe(true)
+  it("does not fail on an email that is not a string", async () => {
+    await expect(attempt(new LoginRateLimitGuard(), "10.0.0.1", { toString: 1 })).resolves.toBe(true)
   })
 
-  it("lets the address try again after fifteen minutes", () => {
+  it("lets the address try again after fifteen minutes", async () => {
     jest.useFakeTimers()
     const guard = new LoginRateLimitGuard()
-    for (let n = 0; n < 10; n++) attempt(guard, "10.0.0.1", "a@example.com")
-    expect(() => attempt(guard, "10.0.0.1", "a@example.com")).toThrow(HttpException)
+    for (let n = 0; n < 10; n++) await attempt(guard, "10.0.0.1", "a@example.com")
+    await expect(attempt(guard, "10.0.0.1", "a@example.com")).rejects.toThrow(HttpException)
 
     jest.advanceTimersByTime(15 * 60 * 1000)
 
-    expect(attempt(guard, "10.0.0.1", "a@example.com")).toBe(true)
+    await expect(attempt(guard, "10.0.0.1", "a@example.com")).resolves.toBe(true)
     jest.useRealTimers()
+  })
+
+  it("counts through a shared store when one is provided, so instances agree", async () => {
+    const counts = new Map<string, number>()
+    const shared = { hit: async (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1).get(key)! }
+    const first = new LoginRateLimitGuard(shared)
+    const second = new LoginRateLimitGuard(shared)
+    for (let n = 0; n < 10; n++) await attempt(n % 2 ? first : second, "10.0.0.1", "a@example.com")
+
+    await expect(attempt(first, "10.0.0.1", "a@example.com")).rejects.toThrow(HttpException)
   })
 })

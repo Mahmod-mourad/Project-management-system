@@ -71,16 +71,6 @@ export class NotificationGateway implements OnGatewayConnection, OnGatewayDiscon
     this.logger.log(`Socket ${client.id} disconnected`)
   }
 
-  handleJoinProject(client: Socket, data: { projectId: string }) {
-    client.join(`project:${data.projectId}`)
-    this.logger.log(`Socket ${client.id} joined project ${data.projectId}`)
-  }
-
-  handleLeaveProject(client: Socket, data: { projectId: string }) {
-    client.leave(`project:${data.projectId}`)
-    this.logger.log(`Socket ${client.id} left project ${data.projectId}`)
-  }
-
   // Send notification to specific user
   sendToUser(userId: string, event: string, data: unknown) {
     this.server.to(`user:${userId}`).emit(event, data)
@@ -89,11 +79,6 @@ export class NotificationGateway implements OnGatewayConnection, OnGatewayDiscon
   // Send notification to all users in a tenant
   sendToTenant(tenantId: string, event: string, data: unknown) {
     this.server.to(`tenant:${tenantId}`).emit(event, data)
-  }
-
-  // Send notification to all users in a project
-  sendToProject(projectId: string, event: string, data: unknown) {
-    this.server.to(`project:${projectId}`).emit(event, data)
   }
 
   // Broadcast system-wide notifications

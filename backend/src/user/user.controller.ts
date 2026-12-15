@@ -9,8 +9,7 @@ import {
   ForbiddenException,
   UseGuards,
   Req,
-  UseInterceptors,
-} from "@nestjs/common"
+  UseInterceptors, ParseUUIDPipe } from "@nestjs/common"
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from "@nestjs/swagger"
 import { Request } from "express"
 import { UserService } from "./user.service"
@@ -55,14 +54,14 @@ export class UserController {
 
   @Get(":id")
   @ApiOperation({ summary: "Get user by ID" })
-  findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+  findOne(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     const tenantId = req.headers["x-tenant-id"] as string
     return this.userService.findOne(tenantId, id)
   }
 
   @Patch(":id")
   @ApiOperation({ summary: "Update user" })
-  update(@Param('id') id: string, @Req() req: AuthenticatedRequest, @Body() updateUserDto: UpdateUserDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest, @Body() updateUserDto: UpdateUserDto) {
     const tenantId = req.headers["x-tenant-id"] as string
     const isAdmin = req.user.role === TenantRole.ADMIN
 
@@ -86,7 +85,7 @@ export class UserController {
   @Delete(":id")
   @Roles(TenantRole.ADMIN)
   @ApiOperation({ summary: "Delete user" })
-  remove(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+  remove(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     // An administrator removing their own account leaves the tenant with one
     // fewer administrator and possibly none at all.
     if (req.user.id === id) {

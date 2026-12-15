@@ -37,20 +37,20 @@ export class AuthController {
   }
 
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  @Post('refresh')
+  @Post("refresh")
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiOperation({ summary: "Refresh access token" })
   refresh(@Request() req: AuthenticatedRequest) {
-    return this.authService.refreshToken(req.user);
+    return this.authService.refreshToken(req.user)
   }
 
-  @Post('logout')
+  @Post("logout")
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Logout user' })
+  @ApiOperation({ summary: "Logout user" })
   logout(@Request() req: AuthenticatedRequest) {
-    return this.authService.logout(req.user.id);
+    return this.authService.logout(req.user.id)
   }
 
   @Post("change-password")
@@ -69,11 +69,11 @@ export class AuthController {
     return this.accountService.deleteAccount(req.user.id, dto.password)
   }
 
-  @Get('profile')
+  @Get("profile")
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get current user profile' })
+  @ApiOperation({ summary: "Get current user profile" })
   getProfile(@Request() req: AuthenticatedRequest) {
-    return req.user;
+    return req.user
   }
 }

@@ -19,7 +19,6 @@ export class AuthService {
     private supabaseService: SupabaseService,
   ) {}
 
-
   async login(loginDto: LoginDto) {
     const { email, password } = loginDto
 

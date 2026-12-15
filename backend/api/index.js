@@ -1,8 +1,8 @@
 /**
- * Vercel Serverless entrypoint for the ERP / Project Management API.
+ * Vercel Serverless entrypoint for the Project Management API.
  *
- * Mirrors src/main.ts (CORS from FRONTEND_URL, global prefix api/v1, validation
- * pipe, swagger) but skips `listen()` — Vercel drives the Express instance per
+ * Mirrors src/main.ts (CORS from FRONTEND_URL, then configureApp: helmet, global
+ * prefix api/v1, validation pipe, swagger when enabled) but skips `listen()` — Vercel drives the Express instance per
  * request instead.
  *
  * The real-time notification gateway degrades gracefully in this environment:
@@ -12,9 +12,8 @@
 const express = require('express');
 const { NestFactory } = require('@nestjs/core');
 const { ExpressAdapter } = require('@nestjs/platform-express');
-const { ValidationPipe } = require('@nestjs/common');
-const { DocumentBuilder, SwaggerModule } = require('@nestjs/swagger');
 const { AppModule } = require('../dist/app.module');
+const { configureApp } = require('../dist/common/configure-app');
 const { trustProxyHops } = require('../dist/common/trust-proxy');
 
 let appPromise = null;
@@ -31,25 +30,8 @@ async function getApp() {
         credentials: true,
       });
 
-      app.setGlobalPrefix('api/v1');
-      app.useGlobalPipes(
-        new ValidationPipe({
-          whitelist: true,
-          forbidNonWhitelisted: true,
-          transform: true,
-        }),
-      );
-
+      configureApp(app);
       await app.init();
-
-      const config = new DocumentBuilder()
-        .setTitle('ERP System API')
-        .setDescription('Complete ERP System API with multi-tenant support')
-        .setVersion('1.0')
-        .addBearerAuth()
-        .build();
-      const document = SwaggerModule.createDocument(app, config);
-      SwaggerModule.setup('api/docs', app, document);
 
       return app;
     })().catch((error) => {

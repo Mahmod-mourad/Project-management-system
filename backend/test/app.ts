@@ -1,7 +1,8 @@
-import { INestApplication, ValidationPipe } from "@nestjs/common"
+import { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 
 import { AppModule } from "../src/app.module"
+import { configureApp } from "../src/common/configure-app"
 import { SupabaseService } from "../src/supabase/supabase.service"
 import { FakeSupabase } from "./fake-supabase"
 
@@ -19,8 +20,7 @@ export async function startApp(db: FakeSupabase): Promise<INestApplication> {
     .compile()
 
   const app = moduleRef.createNestApplication()
-  app.setGlobalPrefix("api/v1")
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
+  configureApp(app)
   // Bound to the address supertest calls: a port free on every address can still
   // be another program's on 127.0.0.1, which then answers instead.
   await app.listen(0, "127.0.0.1")

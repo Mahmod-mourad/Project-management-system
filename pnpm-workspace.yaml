@@ -15,7 +15,6 @@ allowBuilds:
 # keeps the major the dependent already used, except where noted. Drop an entry
 # once its parent package ships the fix itself.
 overrides:
-  tar: ">=7.5.21"           # 6.x -> 7.x: only used by bcrypt's install-time prebuilt download
   multer: ">=2.5.0 <3"
   brace-expansion@1: ">=1.1.21 <2"
   js-yaml@4: ">=4.3.2 <5"

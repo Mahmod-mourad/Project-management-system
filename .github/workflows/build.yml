@@ -28,8 +28,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Non-blocking on purpose: what is left is the NestJS 10 core advisory
-      # (fixed only in 11.x) and a dev-tool-only glob. Remove continue-on-error
+      # Non-blocking on purpose: what is left is one moderate NestJS 10 core
+      # advisory (fixed only in 11.x). Remove continue-on-error
       # once the NestJS major upgrade lands.
       - name: Dependency audit (production)
         run: pnpm audit --prod --audit-level=high

@@ -1,10 +1,12 @@
 # Project Management System
 
+[![Build & Test](https://github.com/Mahmod-mourad/Project-management-system/actions/workflows/build.yml/badge.svg)](https://github.com/Mahmod-mourad/Project-management-system/actions/workflows/build.yml)
+
 A multi-tenant project management application: a Next.js frontend and a NestJS API in one pnpm
 workspace, with Supabase for the database and authentication.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org)
-[![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com)
+[![NestJS](https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white)](https://typescriptlang.org)
 [![PostgreSQL](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![JWT](https://img.shields.io/badge/auth-JWT-000000?logo=jsonwebtokens)](https://jwt.io)
@@ -71,7 +73,7 @@ a live notification inbox.
 | --- | --- |
 | Frontend | `pnpm build` passes — 10 routes, lint and `tsc --noEmit` clean |
 | Backend | `pnpm --filter erp-backend build` passes, lint clean |
-| Unit tests | 105 frontend across 7 suites, 46 backend across 8 |
+| Unit tests | 105 frontend across 7 suites, 142 backend across 16 (the backend ones run on an in-memory stand-in for Supabase, not a real database) |
 | Schema | `scripts/` applies cleanly to an empty PostgreSQL, twice over — checked in CI |
 | End to end | Sign-in, projects, tasks, users and the authorization rules exercised against a local Supabase |
 | Integration / E2E suites | Written; need a running API, so they are not in CI |
@@ -124,7 +126,7 @@ A hosted Supabase project works the same way; take the URL and service role key 
 
 ### 2. The schema
 
-`scripts/` holds seven SQL files, applied in order:
+`scripts/` holds seven SQL files (`01` to `07`), applied in order:
 
 ```bash
 export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
@@ -211,11 +213,18 @@ __tests__/           unit tests; integration/ and e2e/ run separately
 .github/workflows/   build, lint, test, and apply the schema
 ```
 
+## Naming
+
+The product is the Project Management System. The backend workspace package is still called
+`erp-backend` (hence `pnpm --filter erp-backend`) because renaming it would break the scripts, the
+Dockerfile and the Render build; it is a package name, not a second product.
+
 ## More
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — how a request travels, and why the pieces are arranged this way
 - [SECURITY.md](SECURITY.md) — the tenant boundary, and the holes that used to be in it
+- [LICENSE](LICENSE) — MIT
 
 ## License
 
-UNLICENSED — personal project.
+[MIT](LICENSE) © 2026 Mahmoud Mourad.

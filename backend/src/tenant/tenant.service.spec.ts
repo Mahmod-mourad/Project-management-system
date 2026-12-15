@@ -15,7 +15,7 @@ describe("TenantService", () => {
 
   const rpc = jest.fn()
 
-  const service = new TenantService({ client: { from, rpc } } as unknown as SupabaseService)
+  const service = new TenantService({ admin: { from, rpc } } as unknown as SupabaseService)
 
   beforeEach(() => jest.clearAllMocks())
 

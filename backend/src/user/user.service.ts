@@ -19,7 +19,7 @@ export class UserService {
   async create(tenantId: string, createUserDto: CreateUserDto) {
     const { email, password, full_name, role, phone, department } = createUserDto
 
-    const { data: authData, error: authError } = await this.supabaseService.client.auth.admin.createUser({
+    const { data: authData, error: authError } = await this.supabaseService.admin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
@@ -47,7 +47,7 @@ export class UserService {
     if (profileError) {
       // Without this the account exists in auth with no profile, which fails
       // every request it makes and cannot be fixed from the users screen.
-      await this.supabaseService.client.auth.admin.deleteUser(authData.user.id)
+      await this.supabaseService.admin.auth.admin.deleteUser(authData.user.id)
       throw new BadRequestException("Failed to create user profile")
     }
 
@@ -106,7 +106,7 @@ export class UserService {
     if (found[0].is_platform_admin) throw new ConflictException("A platform administrator cannot be removed")
 
     // The profile goes with the sign-in (ON DELETE CASCADE): both or neither.
-    const { error: authError } = await this.supabaseService.client.auth.admin.deleteUser(id)
+    const { error: authError } = await this.supabaseService.admin.auth.admin.deleteUser(id)
     if (authError) throw authError
 
     return { message: "User deleted successfully" }

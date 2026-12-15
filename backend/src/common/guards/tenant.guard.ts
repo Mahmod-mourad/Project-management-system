@@ -1,4 +1,10 @@
-import { Injectable, type CanActivate, type ExecutionContext, ForbiddenException, UnauthorizedException } from "@nestjs/common"
+import {
+  Injectable,
+  type CanActivate,
+  type ExecutionContext,
+  ForbiddenException,
+  UnauthorizedException,
+} from "@nestjs/common"
 import { SupabaseService } from "../services/supabase.service"
 
 /**
@@ -34,7 +40,7 @@ export class TenantGuard implements CanActivate {
       throw new ForbiddenException("Tenant does not match the authenticated user")
     }
 
-    const { data: tenant, error } = await this.supabaseService.client
+    const { data: tenant, error } = await this.supabaseService.admin
       .from("tenants")
       .select("*")
       .eq("id", tenantId)
@@ -50,6 +56,9 @@ export class TenantGuard implements CanActivate {
     }
 
     request.tenant = tenant
+    // DatabaseScopeInterceptor runs the handler with this scope, so queries made through
+    // supabaseService.client go out as this user in this tenant.
+    request.databaseScope = this.supabaseService.createScope(tenantId, user.id)
     return true
   }
 }

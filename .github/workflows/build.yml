@@ -127,6 +127,15 @@ jobs:
           done
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f .github/check-account-removal.sql
 
+      # Real SQL against real policies and triggers: tenant A must not read or
+      # write tenant B's rows. The backend jest suites run on an in-memory fake
+      # and cannot prove this.
+      - name: Tenant isolation (RLS policies and same-tenant triggers)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pms_test
+          PGPASSWORD: postgres
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f .github/check-tenant-isolation.sql
+
   docker:
     runs-on: ubuntu-latest
     name: Docker images

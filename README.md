@@ -16,6 +16,27 @@ every endpoint is backed by a table the setup scripts create.
 
 ---
 
+## Android app (Kotlin, Jetpack Compose)
+
+A native Android client for the same API lives in [`android/`](android/). It shows what the API returns and never decides a permission or a price itself.
+
+- **Screens:** sign in, startup checks, dashboard, projects (list, detail, create, edit), my tasks (search, create, edit), notifications, profile and account.
+- **Stack:** Kotlin, Jetpack Compose, Hilt, Room, Retrofit and OkHttp, DataStore, Gradle convention plugins.
+- **Architecture:** one Gradle module per feature, with `ui`, `presentation`, `usecase`, `domain` and `data` layers inside each. The layer rules run as unit tests with Konsist, so a wrong import fails the build.
+- **Offline:** lists and details keep a local copy in Room and show it first, then refresh.
+- **Tests:** 49 test files: unit tests, plus screenshot tests with Roborazzi in light, dark and 200% font size.
+- **CI:** [`android.yml`](.github/workflows/android.yml) runs Detekt, ktlint, the layer rules, unit tests, screenshot checks, Android lint, a release build with R8, and checks that every module has a committed lockfile.
+
+| Dashboard | Projects | My tasks (dark) |
+|---|---|---|
+| ![Dashboard](docs/screenshots/android/dashboard_loaded_light.png) | ![Projects](docs/screenshots/android/projects_list_light.png) | ![My tasks](docs/screenshots/android/tasks_list_dark.png) |
+
+These are renders from the screenshot tests, with fixture data, not photos of a phone.
+
+**Status:** it is not on Google Play. The release build was run on an emulator against a local API, never on a real phone and never against an HTTPS server. The plan and what is still open: [docs/android-plan.md](docs/android-plan.md). To build it: `cd android && ./gradlew assembleDebug`.
+
+---
+
 ## Screenshots
 
 Logged in with the demo account, against the seeded database — 6 users, 8 projects, 28 tasks and

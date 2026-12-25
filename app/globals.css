@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Updated color palette for professional ERP system with Arabic support */
+  /* Updated color palette for a professional project management app with Arabic support */
   --background: oklch(1 0 0); /* Pure white background */
   --foreground: oklch(0.35 0 0); /* Dark gray text for readability */
   --card: oklch(0.98 0 0); /* Light gray card background */

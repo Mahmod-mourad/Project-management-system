@@ -43,7 +43,7 @@ has to be checked against the authenticated profile, and it is.
 
 ## Authorization
 
-Three levels, each answering a different question.
+Four guards, each answering a different question.
 
 | Guard | Question | Source of truth |
 | --- | --- | --- |
@@ -59,6 +59,18 @@ nothing looks at it.
 crosses the tenant boundary, so no role *inside* a tenant can authorise it — otherwise every
 customer's administrator could read every other customer. Nothing in the API can set that column;
 it is granted in SQL.
+
+## Who may change a task
+
+Any member of the tenant may `PATCH` any task in it, not only its assignee or the person who
+created it; only administrators and managers may delete one. This is deliberate: a task is a shared
+work item on a team board, moving a card or reassigning it is routine for anyone on the team, and
+the product has no notion of task ownership beyond `assignee_id`. Two things bound it: the task has
+to be in the caller's tenant (the query filters on `tenant_id`, so another tenant's task is a
+404), and a project or assignee in the patch has to belong to that tenant too. If the product ever
+needs "only the assignee or a manager can edit", that is an explicit rule to add in
+`TaskService.update`, with its own tests. `backend/src/access-control.spec.ts` pins that a member can edit but not delete
+tasks. Status changes have no required order: any valid status may follow any other.
 
 ## Data access
 
@@ -80,14 +92,17 @@ the comments in `scripts/02-profiles-projects-tasks.sql`.
 
 ## The schema
 
-`scripts/`, applied in order:
+`scripts/`, applied in order (CI applies the whole set twice, so each must be re-runnable):
 
 | | |
 | --- | --- |
 | `01-tenants-and-plans.sql` | `tenants`, `subscription_plans`, `subscriptions`, `usage_tracking` |
 | `02-profiles-projects-tasks.sql` | `profiles`, `projects`, `project_members`, `tasks` |
 | `03-notifications.sql` | `notifications`, and triggers on task assignment and project status |
-| `04-seed-demo-data.sql` | a tenant, two accounts, two projects, five tasks |
+| `04-seed-demo-data.sql` | one demo tenant: six accounts, eight projects, 28 tasks |
+| `05-clear-cross-tenant-references.sql` | clears links from one tenant's rows into another's, left by an earlier API bug |
+| `06-keep-one-administrator.sql` | a trigger: a tenant cannot lose its last administrator |
+| `07-sessions-and-removal.sql` | `profiles.token_version` for ending sessions, and `delete_tenant()` which removes a tenant with its sign-ins |
 
 Every table carries `tenant_id` and cascades from `tenants`. `profiles.id` is the Supabase auth
 user's id, so the two are always created and deleted together.
@@ -100,7 +115,8 @@ cannot go around it.
 ## Real-time
 
 `NotificationGateway` is a Socket.IO gateway that verifies the same JWT on the handshake and joins
-each socket to `user:<id>`, `tenant:<id>` and `project:<id>` rooms. `NotificationService.create`
+each socket to its own `user:<id>` and `tenant:<id>` rooms. Clients cannot ask to join any other
+room. `NotificationService.create`
 writes the row and emits to the user's room. The database also writes notifications directly, from
 the triggers in `03-notifications.sql`, so a task assigned by any path produces one.
 

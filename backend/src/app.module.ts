@@ -2,7 +2,10 @@ import { Module } from "@nestjs/common"
 import { ConfigModule, ConfigService } from "@nestjs/config"
 import { APP_FILTER, APP_GUARD } from "@nestjs/core"
 import { ThrottlerModule } from "@nestjs/throttler"
+import Redis from "ioredis"
 import { ClientThrottlerGuard } from "./common/client-throttler.guard"
+import { REDIS, RedisModule } from "./redis/redis.module"
+import { RedisThrottlerStorage } from "./redis/redis-throttler-storage"
 import { DatabaseExceptionFilter } from "./common/filters/database-exception.filter"
 import { AuthModule } from "./auth/auth.module"
 import { TenantModule } from "./tenant/tenant.module"
@@ -25,11 +28,20 @@ const DEFAULT_THROTTLE_LIMIT = 300
     }),
     // Requests per client per minute across the API. Sign-in routes and the
     // account-sensitive ones are held to less with @Throttle on the route.
+    RedisModule,
     ThrottlerModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => [
-        { ttl: 60_000, limit: Number(config.get("THROTTLE_LIMIT")) || DEFAULT_THROTTLE_LIMIT },
-      ],
+      imports: [RedisModule],
+      inject: [ConfigService, REDIS],
+      useFactory: (config: ConfigService, redis: Redis | null) => ({
+        throttlers: [
+          {
+            ttl: 60_000,
+            limit: Number(config.get("THROTTLE_LIMIT")) || DEFAULT_THROTTLE_LIMIT,
+          },
+        ],
+        // Shared across instances when REDIS_URL is set; otherwise in memory, per process.
+        ...(redis ? { storage: new RedisThrottlerStorage(redis) } : {}),
+      }),
     }),
     SupabaseModule,
     AuthModule,

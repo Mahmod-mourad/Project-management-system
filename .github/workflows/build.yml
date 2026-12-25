@@ -12,7 +12,7 @@ jobs:
     name: Frontend
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # pnpm is set up before Node so setup-node can cache the pnpm store.
       # The version comes from "packageManager" in package.json.
@@ -62,7 +62,7 @@ jobs:
     name: Backend
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -109,7 +109,7 @@ jobs:
           --health-retries 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # scripts/ used to be five files that could not run in order — one
       # ALTERed tables nothing creates, one used MySQL syntax. Nothing caught
@@ -145,7 +145,7 @@ jobs:
     needs: [frontend, backend]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

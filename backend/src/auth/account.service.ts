@@ -15,7 +15,7 @@ export class AccountService {
   async changePassword(userId: string, { current_password, new_password }: ChangePasswordDto) {
     await this.confirmPassword(userId, current_password)
 
-    const { error } = await this.supabaseService.client.auth.admin.updateUserById(userId, { password: new_password })
+    const { error } = await this.supabaseService.admin.auth.admin.updateUserById(userId, { password: new_password })
     if (error) throw new BadRequestException("That password was not accepted")
 
     // Whoever else holds a token is signed out; the caller carries on with this one.
@@ -30,7 +30,7 @@ export class AccountService {
     await this.confirmPassword(userId, password)
     await this.assertMayLeave(userId)
 
-    const { error } = await this.supabaseService.client.auth.admin.deleteUser(userId)
+    const { error } = await this.supabaseService.admin.auth.admin.deleteUser(userId)
     if (error) {
       // The database also refuses to lose the last administrator, when two leave
       // at once. The sign-in service hides why, so ask again for a clear answer.
@@ -48,7 +48,7 @@ export class AccountService {
    */
   private async confirmPassword(userId: string, password: string) {
     // The sign-in address lives in the auth service; the profile's copy can differ.
-    const { data, error } = await this.supabaseService.client.auth.admin.getUserById(userId)
+    const { data, error } = await this.supabaseService.admin.auth.admin.getUserById(userId)
     if (error || !data.user?.email) throw error ?? new BadRequestException("Account has no sign-in address")
 
     // A throwaway client, for the reason given on createAuthClient.

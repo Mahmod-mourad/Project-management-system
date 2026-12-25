@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common"
 import { ConfigModule, ConfigService } from "@nestjs/config"
-import { APP_FILTER, APP_GUARD } from "@nestjs/core"
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core"
+import { DatabaseScopeInterceptor } from "./common/interceptors/database-scope.interceptor"
 import { ThrottlerModule } from "@nestjs/throttler"
 import { ClientThrottlerGuard } from "./common/client-throttler.guard"
 import { DatabaseExceptionFilter } from "./common/filters/database-exception.filter"
@@ -44,6 +45,7 @@ const DEFAULT_THROTTLE_LIMIT = 300
   providers: [
     { provide: APP_FILTER, useClass: DatabaseExceptionFilter },
     { provide: APP_GUARD, useClass: ClientThrottlerGuard },
+    { provide: APP_INTERCEPTOR, useClass: DatabaseScopeInterceptor },
   ],
 })
 export class AppModule {}

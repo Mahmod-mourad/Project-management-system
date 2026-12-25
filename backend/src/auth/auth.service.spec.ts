@@ -21,13 +21,11 @@ describe("AuthService", () => {
   // landing on the wrong client.
   const createAuthClient = jest.fn(() => ({ auth: { signInWithPassword } }))
 
-  const supabaseService = {
-    createAuthClient,
-    client: {
-      auth: { admin: { signOut } },
-      from,
-    },
-  } as unknown as SupabaseService
+  const serviceRole = {
+    auth: { admin: { signOut } },
+    from,
+  }
+  const supabaseService = { createAuthClient, admin: serviceRole, client: serviceRole } as unknown as SupabaseService
 
   const service = new AuthService({ sign } as unknown as JwtService, supabaseService)
 
